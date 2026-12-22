@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FiArrowLeft, FiArrowUpRight, FiCheck, FiEdit2, FiImage, FiMessageCircle, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { Button } from '@/components/ui/button'
-import './Marketplace.css'
 
 type Session = { userId: string; token: string }
 type Category = { id: string; name: string }

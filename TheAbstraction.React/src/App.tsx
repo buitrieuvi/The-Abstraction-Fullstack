@@ -7,7 +7,6 @@ import { HubConnectionBuilder, type HubConnection } from '@microsoft/signalr'
 import { FcGoogle } from 'react-icons/fc'
 import { Button } from '@/components/ui/button'
 import { CreateProduct, Marketplace, MyProducts, ProductDetails } from './Marketplace'
-import './App.css'
 
 const SELF_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80'
 const API = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
@@ -123,7 +122,7 @@ function AdminShell() {
   const session = useAuth()
   return <div className="admin-shell">
     <aside className="admin-sidebar">
-      <Link to="/admin" className="admin-brand"><span className="brand-symbol"><i/><i/><i/><i/></span><span>pinspace<span className="brand-dot">.</span></span></Link>
+      <Link to="/admin" className="admin-brand"><span className="brand-symbol"><i/><i/><i/><i/></span><span>chợ mở<span className="brand-dot">.</span></span></Link>
       <p className="admin-sidebar-label">QUẢN TRỊ HỆ THỐNG</p>
       <nav className="admin-nav"><NavLink to="/admin" end><FiSettings/>Tổng quan</NavLink><NavLink to="/admin/database"><FiDatabase/>Database</NavLink></nav>
       <div className="admin-sidebar-bottom"><span>Đăng nhập: <b>{session.userName}</b></span><button onClick={session.signOut}><FiLogOut/> Đăng xuất</button><Link to="/">Quay lại trang người dùng</Link></div>
@@ -187,13 +186,13 @@ function AuthPage({ mode, onAuthenticated }: { mode: AuthMode; onAuthenticated: 
   const subtitle = mode === 'admin' ? 'Đăng nhập bằng tài khoản được cấp quyền admin để tiếp tục.' : mode === 'login' ? 'Đăng nhập để tiếp tục lưu những điều bạn yêu thích.' : mode === 'register' ? 'Tạo một không gian riêng cho những ý tưởng của bạn.' : 'Nhập email đã đăng ký, chúng tôi sẽ gửi hướng dẫn đặt lại.'
   return <main className="auth-screen">
     <section className="auth-showcase">
-      <Link to="/login" className="social-brand auth-brand"><span className="brand-symbol"><i/><i/><i/><i/></span><span>pinspace<span className="brand-dot">.</span></span></Link>
+      <Link to="/login" className="social-brand auth-brand"><span className="brand-symbol"><i/><i/><i/><i/></span><span>chợ mở<span className="brand-dot">.</span></span></Link>
       <div className="auth-showcase-copy"><span className="auth-kicker"><i/> A PLACE FOR GOOD IDEAS</span><h1>Ý tưởng đẹp<br/>nên được <em>giữ lại.</em></h1><p>Khám phá những góc nhìn mới, lưu cảm hứng của bạn và tạo nên bộ sưu tập mang dấu ấn riêng.</p><div className="auth-preview"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=560&q=85" alt="Góc nhà ngập nắng"/><img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=360&q=85" alt="Bàn vẽ sáng tạo"/><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=360&q=85" alt="Bó hoa mùa hè"/></div><div className="auth-social-proof"><div className="auth-avatar-stack"><img src={SELF_AVATAR} alt=""/><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&h=80&q=80" alt=""/><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=80&h=80&q=80" alt=""/></div><span><b>Những ý tưởng mới</b><small>được chia sẻ mỗi ngày</small></span></div></div>
       <span className="auth-showcase-footer">SƯU TẦM CẢM HỨNG · CHIA SẺ ĐIỀU BẠN YÊU</span>
     </section>
     <section className="auth-panel-wrap"><div className="auth-panel">
-      <div className="auth-mobile-brand"><Link to="/login" className="social-brand"><span className="brand-symbol"><i/><i/><i/><i/></span><span>pinspace<span className="brand-dot">.</span></span></Link></div>
-      <div className="auth-heading"><span className="auth-step">{mode === 'admin' ? 'KHU VỰC QUẢN TRỊ' : mode === 'login' ? 'ĐĂNG NHẬP' : mode === 'register' ? 'THAM GIA PINSPACE' : 'KHÔI PHỤC TÀI KHOẢN'}</span><h2>{title}</h2><p>{subtitle}</p></div>
+      <div className="auth-mobile-brand"><Link to="/login" className="social-brand"><span className="brand-symbol"><i/><i/><i/><i/></span><span>chợ mở<span className="brand-dot">.</span></span></Link></div>
+      <div className="auth-heading"><span className="auth-step">{mode === 'admin' ? 'KHU VỰC QUẢN TRỊ' : mode === 'login' ? 'ĐĂNG NHẬP' : mode === 'register' ? 'THAM GIA CHỢ MỞ' : 'KHÔI PHỤC TÀI KHOẢN'}</span><h2>{title}</h2><p>{subtitle}</p></div>
       {mode === 'admin' && <div className="admin-login-mark"><FiSettings/><span>ADMIN CONSOLE</span></div>}
       {mode === 'login' && <div className="auth-provider-row"><button type="button" onClick={() => signInWithProvider('google')}><FcGoogle/> Tiếp tục với Google</button><button type="button" onClick={() => signInWithProvider('facebook')}><FaFacebookF/> Facebook</button></div>}
       {mode === 'login' && <div className="auth-divider"><span/>hoặc dùng email<span/></div>}
