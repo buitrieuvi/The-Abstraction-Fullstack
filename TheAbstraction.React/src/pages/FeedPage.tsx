@@ -87,12 +87,7 @@ export function FeedPage() {
         <div className="timeline-post-head"><div className="timeline-author-avatar">{(author?.fullName || author?.userName || 'M').trim().slice(0, 1).toLocaleUpperCase('vi')}</div><div className="timeline-author"><b>{author?.fullName || author?.userName || 'Thành viên'}</b><span>@{author?.userName || 'ban-be'} · {formatRelativeDate(post.createdDate)}</span></div>{post.authorId === session.userId && <PostManagement post={post} session={session}/>}</div>
         <p className="timeline-post-content">{post.content}</p>
 {post.imageIds?.length > 0 && (
-  <div className="
-    columns-2
-    lg:columns-3
-    gap-3
-    mt-4
-  ">
+<div className="mt-4 columns-2 gap-3 md:columns-3 xl:columns-4">
     {post.imageIds.map((imageId) => (
       <div
         key={imageId}
