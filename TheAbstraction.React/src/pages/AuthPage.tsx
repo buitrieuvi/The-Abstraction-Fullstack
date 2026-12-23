@@ -57,32 +57,186 @@ export function AuthPage({ mode, onAuthenticated }: { mode: AuthMode; onAuthenti
 
   const title = mode === 'admin' ? 'Đăng nhập quản trị' : mode === 'login' ? 'Chào bạn trở lại' : mode === 'register' ? 'Tạo tài khoản mới' : 'Đặt lại mật khẩu'
   const subtitle = mode === 'admin' ? 'Đăng nhập bằng tài khoản được cấp quyền admin để tiếp tục.' : mode === 'login' ? 'Đăng nhập để tiếp tục lưu những điều bạn yêu thích.' : mode === 'register' ? 'Tạo một không gian riêng cho những ý tưởng của bạn.' : 'Nhập email đã đăng ký, chúng tôi sẽ gửi hướng dẫn đặt lại.'
-  const field = (name: string, label: string, props: React.ComponentProps<'input'> = {}) =>
-    <div className="grid gap-1.5"><Label htmlFor={name}>{label}</Label><Input id={name} name={name} required {...props} className="h-12 md:text-base"/></div>
-  return <main className="grid min-h-dvh lg:grid-cols-2">
-    <section className="relative hidden lg:block h-dvh overflow-hidden">
+  const field = (
+  name: string,
+  label: string,
+  props: React.ComponentProps<'input'> = {}
+) => (
+  <div className="grid gap-1.5">
+    <Label htmlFor={name}>{label}</Label>
+    <Input
+      id={name}
+      name={name}
+      required
+      {...props}
+      className="h-11 text-sm sm:h-12 sm:text-base"
+    />
+  </div>
+)
+
+return (
+  <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+
+    {/* Left: Anime background */}
+    <section className="relative hidden lg:block min-h-dvh overflow-hidden">
       <img
         src="https://i.pinimg.com/1200x/77/48/d0/7748d03c4bfb33080f23651a68794762.jpg"
         alt="Anime character"
-        className="absolute inset-0 w-full h-full object-cover object-center"
+        className="absolute inset-0 size-full object-cover object-center"
       />
+
+      {/* Image overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
     </section>
-    <section className="flex items-center justify-center p-4">
-      <Card className="w-full max-w-lg gap-5 p-6 sm:p-10">
-        <h2 className="text-3xl">{title}</h2><p className="text-base opacity-70">{subtitle}</p>
-        {mode === 'login' && <div className="grid grid-cols-2 gap-2"><Button type="button" variant="outline" className="h-12 text-base" onClick={() => signInWithProvider('google')}><FcGoogle/>Google</Button><Button type="button" variant="outline" className="h-12 text-base" onClick={() => signInWithProvider('facebook')}><FaFacebookF/>Facebook</Button></div>}
+
+    {/* Right: Authentication */}
+    <section className="flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+
+      <Card className="
+        w-full max-w-md
+        gap-5
+        p-5
+        sm:max-w-lg sm:p-8
+        lg:p-10
+      ">
+
+        <div className="grid gap-2">
+          <h2 className="text-2xl font-semibold sm:text-3xl">
+            {title}
+          </h2>
+
+          <p className="text-sm leading-relaxed opacity-70 sm:text-base">
+            {subtitle}
+          </p>
+        </div>
+
+        {mode === 'login' && (
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 sm:h-12"
+              onClick={() => signInWithProvider('google')}
+            >
+              <FcGoogle />
+              Google
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 sm:h-12"
+              onClick={() => signInWithProvider('facebook')}
+            >
+              <FaFacebookF />
+              Facebook
+            </Button>
+          </div>
+        )}
+
         <form className="grid gap-4" onSubmit={submit}>
-          {mode === 'register' && field('fullName', 'Tên hiển thị', { autoComplete: 'name', minLength: 2, maxLength: 80 })}
-          {(mode === 'register' || mode === 'forgot') && field('email', 'Email', { type: 'email', autoComplete: 'email' })}
-          {mode !== 'forgot' && field('userName', mode === 'admin' ? 'Email hoặc tên đăng nhập' : 'Tên đăng nhập', { autoComplete: 'username', minLength: 3 })}
-          {mode !== 'forgot' && field('password', 'Mật khẩu', { type: 'password', minLength: 6, autoComplete: mode === 'register' ? 'new-password' : 'current-password' })}
-          {mode === 'register' && field('confirmationPassword', 'Nhập lại mật khẩu', { type: 'password', minLength: 6, autoComplete: 'new-password' })}
-          {(mode === 'login' || mode === 'admin') && <Link to="/forgot-password" className="text-right text-sm">Quên mật khẩu?</Link>}
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{success && <p role="status" className="text-sm text-primary">{success}</p>}
-          <Button type="submit" className="h-12 text-base" disabled={busy}>{busy ? 'Đang xử lý…' : mode === 'register' ? 'Tạo tài khoản' : mode === 'forgot' ? 'Gửi hướng dẫn' : 'Đăng nhập'}</Button>
+
+          {mode === 'register' &&
+            field('fullName', 'Tên hiển thị', {
+              autoComplete: 'name',
+              minLength: 2,
+              maxLength: 80
+            })
+          }
+
+          {(mode === 'register' || mode === 'forgot') &&
+            field('email', 'Email', {
+              type: 'email',
+              autoComplete: 'email'
+            })
+          }
+
+          {mode !== 'forgot' &&
+            field(
+              'userName',
+              mode === 'admin'
+                ? 'Email hoặc tên đăng nhập'
+                : 'Tên đăng nhập',
+              {
+                autoComplete: 'username',
+                minLength: 3
+              }
+            )
+          }
+
+          {mode !== 'forgot' &&
+            field('password', 'Mật khẩu', {
+              type: 'password',
+              minLength: 6,
+              autoComplete:
+                mode === 'register'
+                  ? 'new-password'
+                  : 'current-password'
+            })
+          }
+
+          {mode === 'register' &&
+            field('confirmationPassword', 'Nhập lại mật khẩu', {
+              type: 'password',
+              minLength: 6,
+              autoComplete: 'new-password'
+            })
+          }
+
+          {(mode === 'login' || mode === 'admin') && (
+            <Link
+              to="/forgot-password"
+              className="text-right text-sm hover:underline"
+            >
+              Quên mật khẩu?
+            </Link>
+          )}
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p role="status" className="text-sm text-primary">
+              {success}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            className="h-11 w-full text-base sm:h-12"
+            disabled={busy}
+          >
+            {busy
+              ? 'Đang xử lý…'
+              : mode === 'register'
+                ? 'Tạo tài khoản'
+                : mode === 'forgot'
+                  ? 'Gửi hướng dẫn'
+                  : 'Đăng nhập'}
+          </Button>
         </form>
-        <p className="text-center text-sm">{mode === 'login' ? <>Chưa có tài khoản? <Link to="/register">Đăng ký</Link></> : <Link to="/login">Quay lại đăng nhập</Link>}</p>
+
+        <p className="text-center text-sm">
+          {mode === 'login' ? (
+            <>
+              Chưa có tài khoản?{' '}
+              <Link to="/register" className="font-medium hover:underline">
+                Đăng ký
+              </Link>
+            </>
+          ) : (
+            <Link to="/login" className="hover:underline">
+              Quay lại đăng nhập
+            </Link>
+          )}
+        </p>
+
       </Card>
     </section>
   </main>
+)
+
 }

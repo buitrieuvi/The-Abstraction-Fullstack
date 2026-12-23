@@ -15,6 +15,9 @@ import { PostManagement } from '@/features/feed/components/PostManagement'
 import { FRIENDS_KEY, type FeedFriend } from '@/features/friends/types'
 
 export function FeedPage() {
+
+  const MAX_IMAGES = 20
+
   const session = useAuth()
   const client = useQueryClient()
   const [content, setContent] = useState('')
@@ -72,7 +75,8 @@ export function FeedPage() {
       <Link className="feed-create-link" to="/products/new"><FiPlus/> Chia sẻ điều bạn đang làm</Link>
       <p className="feed-rail-footer">Một không gian nhỏ cho những ý tưởng lớn.</p>
     </aside>
-    <form className="post-composer" onSubmit={submitPost}><img className="post-avatar" src={SELF_AVATAR} alt=""/><div className="composer-main"><label htmlFor="feed-post-content">Chia sẻ một điều với bạn bè</label><textarea id="feed-post-content" maxLength={2000} placeholder="Bạn đang nghĩ gì?" value={content} onChange={(event) => setContent(event.target.value)}/>{images.length > 0 && <div className="composer-image-previews">{images.map((image, index) => <div key={`${image.name}-${index}`}><ImageFilePreview file={image}/><button type="button" aria-label="Bỏ ảnh" onClick={() => setImages((current) => current.filter((_, fileIndex) => fileIndex !== index))}><FiX/></button></div>)}</div>}<div className="composer-footer"><span>{content.length}/2000 · {images.length}/5 ảnh</span><div className="composer-buttons"><label className="composer-image-button"><FiImage/> Thêm ảnh<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(event) => { const selected = Array.from(event.target.files ?? []); const next = [...images, ...selected]; if (next.length > 5) setImageError('Mỗi bài viết tối đa 5 ảnh.'); else if (next.some((file) => file.size > 5 * 1024 * 1024)) setImageError('Mỗi ảnh tối đa 5 MB.'); else { setImages(next); setImageError('') } event.currentTarget.value = '' }}/></label><button type="submit" disabled={(!content.trim() && !images.length) || publish.isPending}>{publish.isPending ? 'Đang đăng…' : <><FiSend/> Đăng bài</>}</button></div></div>{(imageError || publish.isError) && <p className="timeline-error" role="alert">{imageError || publish.error?.message}</p>}</div></form>
+    <form 
+    className="post-composer" onSubmit={submitPost}><img className="post-avatar" src={SELF_AVATAR} alt=""/><div className="composer-main"><label htmlFor="feed-post-content">Chia sẻ một điều với bạn bè</label><textarea id="feed-post-content" maxLength={2000} placeholder="Bạn đang nghĩ gì?" value={content} onChange={(event) => setContent(event.target.value)}/>{images.length > 0 && <div className="composer-image-previews">{images.map((image, index) => <div key={`${image.name}-${index}`}><ImageFilePreview file={image}/><button type="button" aria-label="Bỏ ảnh" onClick={() => setImages((current) => current.filter((_, fileIndex) => fileIndex !== index))}><FiX/></button></div>)}</div>}<div className="composer-footer"><span>{content.length}/2000 · {images.length}/{MAX_IMAGES} ảnh</span><div className="composer-buttons"><label className="composer-image-button"><FiImage/> Thêm ảnh<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(event) => { const selected = Array.from(event.target.files ?? []); const next = [...images, ...selected]; if (next.length > MAX_IMAGES) setImageError(`Mỗi bài viết tối đa ${MAX_IMAGES} ảnh.`); else if (next.some((file) => file.size > 5 * 1024 * 1024)) setImageError('Mỗi ảnh tối đa 5 MB.'); else { setImages(next); setImageError('') } event.currentTarget.value = '' }}/></label><button type="submit" disabled={(!content.trim() && !images.length) || publish.isPending}>{publish.isPending ? 'Đang đăng…' : <><FiSend/> Đăng bài</>}</button></div></div>{(imageError || publish.isError) && <p className="timeline-error" role="alert">{imageError || publish.error?.message}</p>}</div></form>
     <div className="timeline-toolbar"><div><span className="section-label">DÒNG THỜI GIAN</span><h2>Bài viết mới nhất</h2></div><span>{posts.length} bài đã tải</span></div>
     {feed.isPending && <div className="timeline-state"><span className="loading-ring"/><p>Đang tải bản tin…</p></div>}
     {feed.isError && <div className="timeline-message"><b>Không tải được bản tin</b><p>{feed.error.message}</p><button onClick={() => void feed.refetch()}>Thử lại</button></div>}
@@ -82,7 +86,32 @@ export function FeedPage() {
       return <article className="timeline-post" key={post.id}>
         <div className="timeline-post-head"><div className="timeline-author-avatar">{(author?.fullName || author?.userName || 'M').trim().slice(0, 1).toLocaleUpperCase('vi')}</div><div className="timeline-author"><b>{author?.fullName || author?.userName || 'Thành viên'}</b><span>@{author?.userName || 'ban-be'} · {formatRelativeDate(post.createdDate)}</span></div>{post.authorId === session.userId && <PostManagement post={post} session={session}/>}</div>
         <p className="timeline-post-content">{post.content}</p>
-        {post.imageIds?.length > 0 && <div className={`timeline-post-images count-${Math.min(post.imageIds.length, 5)}`}>{post.imageIds.map((imageId) => <PostImage key={imageId} postId={post.id} imageId={imageId} token={session.token}/>)}</div>}
+{post.imageIds?.length > 0 && (
+  <div className="
+    columns-2
+    lg:columns-3
+    gap-3
+    mt-4
+  ">
+    {post.imageIds.map((imageId) => (
+      <div
+        key={imageId}
+        className="
+          mb-3
+          break-inside-avoid
+          overflow-hidden
+          rounded-xl
+        "
+      >
+        <PostImage
+          postId={post.id}
+          imageId={imageId}
+          token={session.token}
+        />
+      </div>
+    ))}
+  </div>
+)}
         <div className="timeline-stats"><span>{post.likeCount} lượt thích</span><span>{post.commentCount} bình luận</span></div>
         <div className="timeline-actions"><button type="button" className={likedIds.includes(post.id) ? 'is-liked' : ''} aria-pressed={likedIds.includes(post.id)} disabled={toggleLike.isPending} onClick={() => toggleLike.mutate({ postId: post.id, liked: likedIds.includes(post.id) })}><FiHeart/>{likedIds.includes(post.id) ? 'Đã thích' : 'Thích'}</button><FeedComments post={post} session={session} friends={friends.data ?? []}/></div>
       </article>

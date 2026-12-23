@@ -10,7 +10,7 @@ export function AppShell({ items, onSignOut, children }: { items: NavItem[]; onS
   const links = (className: string) => items.map(({ to, label, icon: Icon }) =>
     <NavLink key={to} to={to} end className={({ isActive }) => cn(className, isActive && 'bg-accent font-bold text-primary')}><Icon/><span>{label}</span></NavLink>)
   return <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
-    <aside className="sticky top-0 hidden h-dvh flex-col gap-1 border-r bg-white p-4 md:flex">
+    <aside className="sticky top-0 hidden h-dvh flex-col gap-1 bg-white p-4 md:flex">
       <strong className="mb-4 text-xl text-primary">Chợ mở</strong>
       <nav className="grid gap-1">{links('flex items-center gap-3 rounded-lg px-3 py-2')}</nav>
       <Button variant="ghost" className="mt-auto justify-start" onClick={onSignOut}><FiLogOut/>Đăng xuất</Button>
