@@ -34,7 +34,7 @@ export function OwnSocialPosts({ session, userId, editable }: { session: AuthSes
 
             {/* Ảnh xếp so le kiểu Pinterest */}
             {post.imageIds?.length > 0 && (
-              <div className="mt-4 columns-2 gap-3 sm:columns-3 lg:columns-4 xl:columns-5">
+              <div className="mt-4 columns-2 gap-3 sm:columns-3 lg:columns-4 xl:columns-3">
                 {post.imageIds.map((imageId) => (
                   <div key={imageId} className="mb-3 break-inside-avoid">
                     <PostImage postId={post.id} imageId={imageId} token={session.token}/>
