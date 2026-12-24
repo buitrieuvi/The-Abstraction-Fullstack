@@ -809,3 +809,14 @@
         }
     }
 }
+
+:root.dark {
+  color-scheme: dark;
+  --ink: #e8f0ec; --mute: #9db0a7; --bg: #101a16; --card: #18251f; --line: #2c3d35;
+  --leaf: #5fd0a0; --bad: #ff8a80; --primary-foreground: #082016; --muted: #22332b; --accent: #22332b;
+}
+@theme inline {
+  --color-card: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-tag: var(--tag);
+}

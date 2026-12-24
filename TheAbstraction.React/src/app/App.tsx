@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { AdminRoutes, SocialRoutes } from '@/app/router'
 import { type AuthSession } from '@/features/auth/types'
@@ -21,6 +21,11 @@ export default function App() {
     setSession(null)
     navigate('/login', { replace: true })
   }
+
+  useEffect(() => {
+    window.addEventListener('auth:expired', signOut)
+    return () => window.removeEventListener('auth:expired', signOut)
+  })
 
   if (!session) {
     const path = location.pathname

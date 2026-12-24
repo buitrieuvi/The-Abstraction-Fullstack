@@ -1,6 +1,9 @@
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { FiImage, FiPlus } from 'react-icons/fi'
+import { FiPlus } from 'react-icons/fi'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { useMemo } from 'react'
 import { CATEGORY_KEY, PRODUCT_KEY, type Category, type Product, type Session } from '@/features/marketplace/types'
@@ -19,19 +22,25 @@ export function Marketplace({ session, apiBaseUrl }: { session: Session; apiBase
     const content = `${product.name} ${product.description} ${product.categoryName} ${variant?.sku || ''} ${attribute(variant, 'location')}`.toLocaleLowerCase('vi')
     return (!categoryId || product.categoryId === categoryId) && (!search || content.includes(search))
   }), [products.data, categoryId, search])
-  const setCategory = (value: string) => setParams((current) => {
+  const setParam = (key: string, value: string) => setParams((current) => {
     const next = new URLSearchParams(current)
-    if (value) next.set('category', value)
-    else next.delete('category')
+    if (value) next.set(key, value)
+    else next.delete(key)
     return next
   }, { replace: true })
 
-  return <section className="marketplace-page">
-    <div className="marketplace-section-heading"><div><span className="section-label">CHỢ RAO VẶT</span><h2>{search ? `Kết quả cho “${params.get('q')}”` : 'Khám phá món đồ mới'}</h2></div>{products.data && <span className="marketplace-result-count">{shown.length} sản phẩm</span>}</div>
-    <div className="marketplace-categories"><button className={!categoryId ? 'selected' : ''} onClick={() => setCategory('')}>Tất cả</button>{(categories.data || []).map((category) => <button key={category.id} className={categoryId === category.id ? 'selected' : ''} onClick={() => setCategory(category.id)}>{category.name}</button>)}</div>
-    {products.isPending && <div className="marketplace-state"><span className="loading-ring"/><p>Đang tải sản phẩm...</p></div>}
-    {products.isError && <div className="marketplace-error"><h2>Không tải được danh sách sản phẩm</h2><p>{products.error.message}</p><Button variant="outline" onClick={() => void products.refetch()}>Thử lại</Button></div>}
-    {!products.isPending && !products.isError && shown.length > 0 && <div className="product-grid product-masonry">{shown.map((product, index) => <ProductCard key={product.id} product={product} index={index}/>)}</div>}
-    {!products.isPending && !products.isError && shown.length === 0 && <div className="marketplace-empty"><FiImage/><h2>{search || categoryId ? 'Không tìm thấy sản phẩm phù hợp' : 'Chưa có sản phẩm được đăng'}</h2><p>{search || categoryId ? 'Thử từ khóa hoặc danh mục khác.' : 'Hãy là người đầu tiên đăng bán trong khu chợ.'}</p><Link className="primary-link" to="/products/new"><FiPlus/> Đăng sản phẩm</Link></div>}
+  const grid = 'grid grid-cols-2 gap-3 lg:grid-cols-4'
+  return <section className="grid gap-5">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-bold">Chợ</h1>
+      <Input type="search" aria-label="Tìm sản phẩm" placeholder="Tìm theo tên, mã, khu vực" className="sm:max-w-sm" value={params.get('q') || ''} onChange={(e) => setParam('q', e.target.value)}/>
+    </header>
+    <div className="flex gap-2 overflow-x-auto pb-1">
+      {[{ id: '', name: 'Tất cả' }, ...(categories.data || [])].map((c) => <Button key={c.id} size="sm" variant={categoryId === c.id ? 'default' : 'outline'} aria-pressed={categoryId === c.id} onClick={() => setParam('category', c.id)}>{c.name}</Button>)}
+    </div>
+    {products.isPending ? <div className={grid} role="status" aria-label="Đang tải">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="aspect-3/4"/>)}</div>
+      : products.isError ? <EmptyState title="Không tải được sản phẩm" detail={products.error.message} action={<Button variant="outline" onClick={() => void products.refetch()}>Thử lại</Button>}/>
+      : shown.length ? <div className={grid}>{shown.map((p, i) => <ProductCard key={p.id} product={p} index={i}/>)}</div>
+      : <EmptyState title="Chưa có sản phẩm phù hợp" detail="Thử từ khóa khác hoặc đăng món đầu tiên." action={<Button asChild><Link to="/products/new"><FiPlus/>Đăng sản phẩm</Link></Button>}/>}
   </section>
 }
