@@ -5,10 +5,9 @@ interface PostImageProps {
   postId: string
   imageId: string
   token: string
-  blurred?: boolean
 }
 
-export function PostImage({ postId, imageId, token, blurred }: PostImageProps) {
+export function PostImage({ postId, imageId, token }: PostImageProps) {
   const [source, setSource] = useState('')
   const cardRef = useRef<HTMLDivElement>(null)
   const foilRef = useRef<HTMLDivElement>(null)
@@ -78,35 +77,29 @@ export function PostImage({ postId, imageId, token, blurred }: PostImageProps) {
     }
   }, [source])
 
-  return (
-    <div ref={cardRef} className="relative isolate overflow-hidden rounded-xl bg-neutral-900">
-      {source ? (
-        <>
-          <img
-          src={source}
-          alt="Ảnh trong bài viết"
-          className={`block h-auto w-full object-cover ${blurred ? 'scale-110 blur-xl' : ''}`}
+return (
+  <div ref={cardRef} className="relative isolate overflow-hidden rounded-xl bg-neutral-900">
+    {source ? (
+      <>
+        <img src={source} alt="Ảnh trong bài viết" className="block h-auto w-full object-cover" />
+
+        {/* Dải sáng cầu vồng, animation cần div này */}
+        <div
+          ref={foilRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-40 mix-blend-color-dodge"
+          style={{
+            transform: 'translateX(-100%)',
+            background:
+              'linear-gradient(125deg, transparent 30%, rgba(255,80,180,0.4) 42%, rgba(80,220,255,0.35) 50%, rgba(180,100,255,0.4) 58%, transparent 70%)',
+          }}
         />
-
-          {/* Dải sáng cầu vồng */}
-          <div
-            ref={foilRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -translate-x-full opacity-40 mix-blend-color-dodge"
-            style={{
-              background:
-                'linear-gradient(125deg, transparent 30%, rgba(255,80,180,0.4) 42%, rgba(80,220,255,0.35) 50%, rgba(180,100,255,0.4) 58%, transparent 70%)',
-            }}
-          />
-
-          {/* Viền kính */}
-          <div className="pointer-events-none absolute inset-0 rounded-xl border border-white/20" />
-        </>
-      ) : (
-        <div className="aspect-[4/5] w-full animate-pulse rounded-xl bg-neutral-800" aria-label="Đang tải ảnh" />
-      )}
-    </div>
-  )
+      </>
+    ) : (
+      <div className="aspect-[4/5] w-full animate-pulse rounded-xl bg-neutral-800" aria-label="Đang tải ảnh" />
+    )}
+  </div>
+)
 }
 
 export function ImageFilePreview({ file }: { file: File }) {

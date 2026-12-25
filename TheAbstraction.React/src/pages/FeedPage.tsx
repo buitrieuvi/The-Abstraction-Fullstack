@@ -32,6 +32,8 @@ import { FRIENDS_KEY, type FeedFriend } from "@/features/friends/types";
 export function FeedPage() {
   const MAX_IMAGES = 20;
 
+  const [expandedPosts, setExpandedPosts] = useState<string[]>([]);
+
   const session = useAuth();
   const client = useQueryClient();
   const [content, setContent] = useState("");
@@ -344,6 +346,7 @@ export function FeedPage() {
                   <PostManagement post={post} session={session} />
                 )}
               </div>
+
               <p className="timeline-post-content">{post.content}</p>
               {post.imageIds?.length > 0 && (
                 <div
@@ -353,21 +356,59 @@ export function FeedPage() {
                       : "md:columns-3 xl:columns-3"
                   }`}
                 >
-                  {post.imageIds.map((imageId, index) => (
-                    <div
-                      key={imageId}
-                      className="mb-3 break-inside-avoid overflow-hidden rounded-xl"
-                    >
+                  {post.imageIds
+                    .slice(0, expandedPosts.includes(post.id) ? undefined : 3)
+                    .map((imageId, index) => (
+                      <div
+                        key={imageId}
+                        className="relative mb-3 break-inside-avoid overflow-hidden rounded-xl"
+                      >
+                        <PostImage
+                          postId={post.id}
+                          imageId={imageId}
+                          token={session.token}
+                        />
+
+                        {index === 2 &&
+                          post.imageIds.length > 3 &&
+                          !expandedPosts.includes(post.id) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedPosts((ids) => [...ids, post.id])
+                              }
+                              aria-label={`Xem thêm ${post.imageIds.length - 3} ảnh`}
+                              className="absolute inset-0 grid cursor-pointer place-items-center bg-black/30 text-4xl font-bold text-white backdrop-blur-xl"
+                            >
+                              +{post.imageIds.length - 3}
+                            </button>
+                          )}
+                      </div>
+                    ))}
+                  {expandedPosts.includes(post.id) && (
+                    <div className="relative mb-3 break-inside-avoid overflow-hidden rounded-xl">
                       <PostImage
                         postId={post.id}
-                        imageId={imageId}
+                        imageId={post.imageIds[0]}
                         token={session.token}
-                        blurred={index === 2}
                       />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedPosts((ids) =>
+                            ids.filter((id) => id !== post.id),
+                          )
+                        }
+                        className="absolute inset-0 grid cursor-pointer place-items-center bg-black/30 text-2xl font-bold text-white backdrop-blur-xl"
+                      >
+                        Thu gọn
+                      </button>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
+
               <div className="timeline-stats">
                 <span>{post.likeCount} lượt thích</span>
                 <span>{post.commentCount} bình luận</span>
