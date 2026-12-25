@@ -98,9 +98,9 @@ export function FeedPage() {
               page.map((post) =>
                 post.id === postId
                   ? {
-                    ...post,
-                    likeCount: Math.max(0, post.likeCount + (liked ? -1 : 1)),
-                  }
+                      ...post,
+                      likeCount: Math.max(0, post.likeCount + (liked ? -1 : 1)),
+                    }
                   : post,
               ),
             ),
@@ -317,7 +317,7 @@ export function FeedPage() {
           }
         />
       )}
-      
+
       <div className="timeline-list">
         {posts.map((post) => {
           const author =
@@ -346,21 +346,23 @@ export function FeedPage() {
               </div>
               <p className="timeline-post-content">{post.content}</p>
               {post.imageIds?.length > 0 && (
-                <div className="mt-4 columns-2 gap-3 md:columns-3 xl:columns-3">
-                  {post.imageIds.map((imageId) => (
+                <div
+                  className={`mt-4 columns-2 gap-3 ${
+                    post.imageIds.length === 2
+                      ? "md:columns-2 xl:columns-2"
+                      : "md:columns-3 xl:columns-3"
+                  }`}
+                >
+                  {post.imageIds.map((imageId, index) => (
                     <div
                       key={imageId}
-                      className="
-          mb-3
-          break-inside-avoid
-          overflow-hidden
-          rounded-xl
-        "
+                      className="mb-3 break-inside-avoid overflow-hidden rounded-xl"
                     >
                       <PostImage
                         postId={post.id}
                         imageId={imageId}
                         token={session.token}
+                        blurred={index === 2}
                       />
                     </div>
                   ))}

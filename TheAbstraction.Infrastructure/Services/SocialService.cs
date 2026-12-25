@@ -25,7 +25,7 @@ public class SocialService(ApplicationDbContext context)
         var postIds = posts.Select(post => post.Id).ToArray();
         var imageRows = await context.SocialPostImages.AsNoTracking().Where(image => postIds.Contains(image.PostId))
             .OrderBy(image => image.SortOrder).Select(image => new { image.PostId, image.Id }).ToListAsync(ct);
-        return posts.Select(post => post with { ImageIds = imageRows.Where(image => image.PostId == post.Id).Select(image => image.Id).ToArray() }).ToList();
+        return posts.Select(post => post with { ImageIds = imageRows.Where(image => image.PostId == post.Id).Select(image => image.Id).ToArray().Take(3).ToArray() }).ToList();
     }
 
     public async Task<SocialPostDto> CreatePostAsync(string userId, string content, IReadOnlyList<PostImageUpload> images, CancellationToken ct)
