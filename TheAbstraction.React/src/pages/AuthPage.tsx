@@ -14,7 +14,6 @@ import {
 } from "@/features/auth/types";
 import { authRequest } from "@/features/auth/api";
 import { tokenHasAdminRole } from "@/features/auth/session";
-import { PostImage } from "@/features/feed/components/PostImage";
 
 import { BalatroCard } from '@/components/BalatroCard'
 

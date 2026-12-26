@@ -16,8 +16,6 @@ export function PostImage({ postId, imageId, token }: PostImageProps) {
     const abort = new AbortController()
     let objectUrl = ''
 
-    setSource('')
-
     void fetch(
       `${API}/social/posts/${encodeURIComponent(postId)}/images/${encodeURIComponent(imageId)}`,
       {
@@ -103,16 +101,13 @@ return (
 }
 
 export function ImageFilePreview({ file }: { file: File }) {
-  const [source, setSource] = useState('')
+  const imageRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
     const objectUrl = URL.createObjectURL(file)
-    setSource(objectUrl)
-
+    if (imageRef.current) imageRef.current.src = objectUrl
     return () => URL.revokeObjectURL(objectUrl)
   }, [file])
 
-  return source ? (
-    <img src={source} alt={file.name} className="h-auto w-full rounded-lg object-contain" />
-  ) : null
+  return <img ref={imageRef} alt={file.name} className="h-auto w-full rounded-lg object-contain" />
 }

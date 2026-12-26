@@ -9,7 +9,7 @@ export async function request<T>(url: string, init: RequestInit = {}, token?: st
     res = await fetch(url, { ...init, headers })
   } catch (error) {
     if (init.signal?.aborted) throw error
-    throw new Error(`Không kết nối được máy chủ tại ${API}. Hãy kiểm tra API đang chạy.`)
+    throw new Error(`Không kết nối được máy chủ tại ${API}. Hãy kiểm tra API đang chạy.`, { cause: error })
   }
   if (!res.ok) {
     if (res.status === 401 && token) window.dispatchEvent(new Event('auth:expired'))
