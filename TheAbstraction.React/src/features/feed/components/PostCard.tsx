@@ -9,11 +9,14 @@ import { FeedComments } from './FeedComments'
 import { PostImage } from './PostImage'
 import { PostManagement } from './PostManagement'
 
+import { PostImageGallery } from "./PostImageGallery";
+
 type Props = { post: FeedPost; friends: FeedFriend[]; liked: boolean; toggleLike: ReturnType<typeof useFeed>['toggleLike'] }
 
 export function PostCard({ post, friends, liked, toggleLike }: Props) {
   const session = useAuth()
-  const [expanded, setExpanded] = useState(false)
+  // const [expanded, setExpanded] = useState(false)
+  const [galleryOpen, setGalleryOpen] = useState(false)
   const author = post.authorId === session.userId
     ? { fullName: session.name, userName: session.userName }
     : friends.find((friend) => friend.userId === post.authorId)
@@ -39,7 +42,7 @@ export function PostCard({ post, friends, liked, toggleLike }: Props) {
               </div>
 
               <p className="timeline-post-content">{post.content}</p>
-              {post.imageIds?.length > 0 && (
+              {/* {post.imageIds?.length > 0 && (
                 <div
                   className={`mt-4 columns-2 gap-3 ${
                     post.imageIds.length === 2
@@ -96,6 +99,59 @@ export function PostCard({ post, friends, liked, toggleLike }: Props) {
                     </div>
                   )}
                 </div>
+              )} */}
+
+              {post.imageIds?.length > 0 && (
+                <div
+                  className={`mt-4 columns-2 gap-3 ${
+                    post.imageIds.length === 2
+                      ? "md:columns-2 xl:columns-2"
+                      : "md:columns-3 xl:columns-3"
+                  }`}
+                >
+                  {post.imageIds.slice(0, 3).map((imageId, index) => (
+                    <div
+                      key={imageId}
+                      className="relative mb-3 break-inside-avoid overflow-hidden rounded-xl"
+                    >
+                      <PostImage
+                        postId={post.id}
+                        imageId={imageId}
+                        token={session.token}
+                      />
+
+                      {index === 2 && post.imageIds.length > 3 && (
+                      <button
+                        type="button"
+                        onClick={() => setGalleryOpen(true)}
+                        aria-label={`Xem thêm ${post.imageIds.length - 3} ảnh`}
+                        className="
+                          absolute inset-0
+                          grid cursor-pointer place-items-center
+                          bg-black/30
+                          backdrop-blur-md
+                          text-4xl font-bold text-white
+                          transition-all duration-300
+                          hover:bg-black/50
+                          hover:backdrop-blur-lg
+                        "
+                      >
+                        +{post.imageIds.length - 3}
+                      </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {galleryOpen && (
+                <PostImageGallery
+                  postId={post.id}
+                  imageIds={post.imageIds}
+                  token={session.token}
+                  initialIndex={3}
+                  onClose={() => setGalleryOpen(false)}
+                />
               )}
 
               <div className="timeline-stats">
