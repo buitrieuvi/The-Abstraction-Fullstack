@@ -8,6 +8,9 @@ namespace TheAbstraction.Infrastructure.Services;
 
 public class SocialService(ApplicationDbContext context)
 {
+    private const int MaxImagesPerPost = 20;
+    private const int MaxSizePerImage = 5;
+
     public async Task<IReadOnlyList<SocialPostDto>> GetFeedAsync(string userId, int page, int pageSize, CancellationToken ct)
     {
         var friendIds = await context.SocialFriendships.AsNoTracking()
@@ -22,7 +25,7 @@ public class SocialService(ApplicationDbContext context)
         var postIds = posts.Select(post => post.Id).ToArray();
         var imageRows = await context.SocialPostImages.AsNoTracking().Where(image => postIds.Contains(image.PostId))
             .OrderBy(image => image.SortOrder).Select(image => new { image.PostId, image.Id }).ToListAsync(ct);
-        return posts.Select(post => post with { ImageIds = imageRows.Where(image => image.PostId == post.Id).Select(image => image.Id).ToArray() }).ToList();
+        return posts.Select(post => post with { ImageIds = imageRows.Where(image => image.PostId == post.Id).Select(image => image.Id).ToArray()}).ToList();
     }
 
     public async Task<SocialPostDto> CreatePostAsync(string userId, string content, IReadOnlyList<PostImageUpload> images, CancellationToken ct)
@@ -30,9 +33,9 @@ public class SocialService(ApplicationDbContext context)
         await EnsureUserAsync(userId, ct);
         if (string.IsNullOrWhiteSpace(content) && images.Count == 0) throw new BadRequestException("Post content or at least one image is required");
         if (content?.Length > 2000) throw new BadRequestException("Post content cannot exceed 2000 characters");
-        if (images.Count > 5) throw new BadRequestException("A post can contain up to 5 images");
-        if (images.Any(image => image.Data.Length == 0 || image.Data.Length > 5 * 1024 * 1024 || !IsValidImage(image)))
-            throw new BadRequestException("Images must be JPEG, PNG, WebP, or GIF and no larger than 5 MB each");
+        if (images.Count > MaxImagesPerPost) throw new BadRequestException($"A post can contain up to {MaxImagesPerPost} images");
+        if (images.Any(image => image.Data.Length == 0 || image.Data.Length > MaxSizePerImage * 1024 * 1024 || !IsValidImage(image)))
+            throw new BadRequestException($"Images must be JPEG, PNG, WebP, or GIF and no larger than {MaxSizePerImage} MB each");
         var post = new SocialPost { AuthorId = userId, Content = (content ?? string.Empty).Trim() };
         post.Images = images.Select((image, index) => new SocialPostImage
         {
