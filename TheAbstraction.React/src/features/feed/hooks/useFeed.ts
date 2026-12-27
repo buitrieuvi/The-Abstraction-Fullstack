@@ -33,7 +33,7 @@ export function useFeed() {
     getNextPageParam: (last, pages) => (last.length === 20 ? pages.length + 1 : undefined),
   })
   const publish = useMutation({
-    mutationFn: ({ text, files }: { text: string; files: File[] }) => feedService.createPost(token, text, files),
+    mutationFn: ({ text, title, files }: { text: string; title: string; files: File[] }) => feedService.createPost(token, text, title, files),
     onSuccess: () => void client.invalidateQueries({ queryKey }),
   })
   const toggleLike = useMutation({

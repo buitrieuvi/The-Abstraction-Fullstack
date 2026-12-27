@@ -1,0 +1,10 @@
+{
+    "csharp-dev-tools.entityFramework.migrationPreferences": {
+        "The-Abstraction-Fullstack.sln": {
+            "startupProject": "TheAbstraction.Api\\TheAbstraction.Api.csproj",
+            "migrationsProject": "TheAbstraction.Infrastructure\\TheAbstraction.Infrastructure.csproj",
+            "dbContextClass": "",
+            "migrationsFolder": "Migrations"
+        }
+    }
+}

@@ -8,7 +8,6 @@ import type { FeedPost } from '../types'
 import { FeedComments } from './FeedComments'
 import { PostImage } from './PostImage'
 import { PostManagement } from './PostManagement'
-
 import { PostImageGallery } from "./PostImageGallery";
 
 type Props = { post: FeedPost; friends: FeedFriend[]; liked: boolean; toggleLike: ReturnType<typeof useFeed>['toggleLike'] }
@@ -40,67 +39,7 @@ export function PostCard({ post, friends, liked, toggleLike }: Props) {
                   <PostManagement post={post} session={session} />
                 )}
               </div>
-
-              <p className="timeline-post-content">{post.content}</p>
-              {/* {post.imageIds?.length > 0 && (
-                <div
-                  className={`mt-4 columns-2 gap-3 ${
-                    post.imageIds.length === 2
-                      ? "md:columns-2 xl:columns-2"
-                      : "md:columns-3 xl:columns-3"
-                  }`}
-                >
-                  {post.imageIds
-                    .slice(0, expanded ? undefined : 3)
-                    .map((imageId, index) => (
-                      <div
-                        key={imageId}
-                        className="relative mb-3 break-inside-avoid overflow-hidden rounded-xl"
-                      >
-                        <PostImage
-                          postId={post.id}
-                          imageId={imageId}
-                          token={session.token}
-                        />
-
-                        {index === 2 &&
-                          post.imageIds.length > 3 &&
-                          !expanded && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpanded(true)
-                              }
-                              aria-label={`Xem thêm ${post.imageIds.length - 3} ảnh`}
-                              className="absolute inset-0 grid cursor-pointer place-items-center bg-black/30 text-4xl font-bold text-white backdrop-blur-xl"
-                            >
-                              +{post.imageIds.length - 3}
-                            </button>
-                          )}
-                      </div>
-                    ))}
-                  {expanded && (
-                    <div className="relative mb-3 break-inside-avoid overflow-hidden rounded-xl">
-                      <PostImage
-                        postId={post.id}
-                        imageId={post.imageIds[0]}
-                        token={session.token}
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpanded(false)
-                        }
-                        className="absolute inset-0 grid cursor-pointer place-items-center bg-black/30 text-2xl font-bold text-white backdrop-blur-xl"
-                      >
-                        Thu gọn
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )} */}
-
+              <p className="timeline-post-content">{post.title}</p>
               {post.imageIds?.length > 0 && (
                 <div
                   className={`mt-4 columns-2 gap-3 ${
@@ -143,7 +82,6 @@ export function PostCard({ post, friends, liked, toggleLike }: Props) {
                   ))}
                 </div>
               )}
-
               {galleryOpen && (
                 <PostImageGallery
                   postId={post.id}
@@ -153,7 +91,7 @@ export function PostCard({ post, friends, liked, toggleLike }: Props) {
                   onClose={() => setGalleryOpen(false)}
                 />
               )}
-
+              <p className="timeline-post-content">{post.content}</p>
               <div className="timeline-stats">
                 <span>{post.likeCount} lượt thích</span>
                 <span>{post.commentCount} bình luận</span>

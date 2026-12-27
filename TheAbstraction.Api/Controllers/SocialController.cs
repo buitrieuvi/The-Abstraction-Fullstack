@@ -24,7 +24,7 @@ public class SocialController(SocialService social) : ControllerBase
 
     [HttpPost("posts")]
     [RequestSizeLimit(26 * 1024 * 1024)]
-    public async Task<IActionResult> CreatePost([FromForm] string? content, [FromForm] List<IFormFile>? images, CancellationToken ct)
+    public async Task<IActionResult> CreatePost([FromForm] string? content, [FromForm] string? title, [FromForm] List<IFormFile>? images, CancellationToken ct)
     {
         var uploads = new List<PostImageUpload>();
         if (images is not null)
@@ -36,7 +36,7 @@ public class SocialController(SocialService social) : ControllerBase
                 uploads.Add(new PostImageUpload(image.FileName, image.ContentType, stream.ToArray()));
             }
         }
-        return Ok(await social.CreatePostAsync(CurrentUserId, content ?? string.Empty, uploads, ct));
+        return Ok(await social.CreatePostAsync(CurrentUserId, content ?? string.Empty, title ?? string.Empty, uploads, ct));
     }
 
     [HttpPut("posts/{postId}")]

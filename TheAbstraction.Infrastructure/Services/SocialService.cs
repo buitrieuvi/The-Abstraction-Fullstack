@@ -20,7 +20,7 @@ public class SocialService(ApplicationDbContext context)
         var posts = await context.SocialPosts.AsNoTracking().Where(x => authorIds.Contains(x.AuthorId))
             .OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id)
             .Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(x => new SocialPostDto(x.Id, x.AuthorId, x.Content, x.CreatedDate,
+            .Select(x => new SocialPostDto(x.Id, x.AuthorId, x.Content, x.Title, x.CreatedDate,
                 x.Likes.Count, x.Comments.Count, Array.Empty<string>())).ToListAsync(ct);
         var postIds = posts.Select(post => post.Id).ToArray();
         var imageRows = await context.SocialPostImages.AsNoTracking().Where(image => postIds.Contains(image.PostId))
@@ -28,7 +28,7 @@ public class SocialService(ApplicationDbContext context)
         return posts.Select(post => post with { ImageIds = imageRows.Where(image => image.PostId == post.Id).Select(image => image.Id).ToArray()}).ToList();
     }
 
-    public async Task<SocialPostDto> CreatePostAsync(string userId, string content, IReadOnlyList<PostImageUpload> images, CancellationToken ct)
+    public async Task<SocialPostDto> CreatePostAsync(string userId, string content, string title, IReadOnlyList<PostImageUpload> images, CancellationToken ct)
     {
         await EnsureUserAsync(userId, ct);
         if (string.IsNullOrWhiteSpace(content) && images.Count == 0) throw new BadRequestException("Post content or at least one image is required");
@@ -36,7 +36,7 @@ public class SocialService(ApplicationDbContext context)
         if (images.Count > MaxImagesPerPost) throw new BadRequestException($"A post can contain up to {MaxImagesPerPost} images");
         if (images.Any(image => image.Data.Length == 0 || image.Data.Length > MaxSizePerImage * 1024 * 1024 || !IsValidImage(image)))
             throw new BadRequestException($"Images must be JPEG, PNG, WebP, or GIF and no larger than {MaxSizePerImage} MB each");
-        var post = new SocialPost { AuthorId = userId, Content = (content ?? string.Empty).Trim() };
+        var post = new SocialPost { AuthorId = userId, Content = (content ?? string.Empty).Trim(), Title = (title ?? string.Empty).Trim() };
         post.Images = images.Select((image, index) => new SocialPostImage
         {
             FileName = Path.GetFileName(image.FileName),
@@ -46,7 +46,7 @@ public class SocialService(ApplicationDbContext context)
         }).ToList();
         context.SocialPosts.Add(post);
         await context.SaveChangesAsync(ct);
-        return new(post.Id, post.AuthorId, post.Content, post.CreatedDate, 0, 0, post.Images.Select(image => image.Id).ToArray());
+        return new(post.Id, post.AuthorId, post.Content, post.Title, post.CreatedDate, 0, 0, post.Images.Select(image => image.Id).ToArray());
     }
 
     public async Task<SocialPostImageContent?> GetPostImageAsync(string userId, string postId, string imageId, CancellationToken ct)
@@ -80,7 +80,7 @@ public class SocialService(ApplicationDbContext context)
         post.Content = content.Trim();
         post.ModifiedDate = DateTime.UtcNow;
         await context.SaveChangesAsync(ct);
-        return new(post.Id, post.AuthorId, post.Content, post.CreatedDate, post.Likes.Count, post.Comments.Count,
+        return new(post.Id, post.AuthorId, post.Content, post.Title, post.CreatedDate, post.Likes.Count, post.Comments.Count,
             post.Images.OrderBy(image => image.SortOrder).Select(image => image.Id).ToArray());
     }
 
@@ -91,7 +91,7 @@ public class SocialService(ApplicationDbContext context)
             throw new ForbiddenOperationException("Only friends can view this user's posts");
         var posts = await context.SocialPosts.AsNoTracking().Where(post => post.AuthorId == authorId)
             .OrderByDescending(post => post.CreatedDate).ThenByDescending(post => post.Id).Take(100)
-            .Select(post => new SocialPostDto(post.Id, post.AuthorId, post.Content, post.CreatedDate, post.Likes.Count, post.Comments.Count, Array.Empty<string>()))
+            .Select(post => new SocialPostDto(post.Id, post.AuthorId, post.Content, post.Title, post.CreatedDate, post.Likes.Count, post.Comments.Count, Array.Empty<string>()))
             .ToListAsync(ct);
         var ids = posts.Select(post => post.Id).ToArray();
         var imageRows = await context.SocialPostImages.AsNoTracking().Where(image => ids.Contains(image.PostId))

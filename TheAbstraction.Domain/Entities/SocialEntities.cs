@@ -3,6 +3,7 @@ namespace TheAbstraction.Domain.Entities;
 public class SocialPost : BaseEntity
 {
     public string AuthorId { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public List<SocialComment> Comments { get; set; } = [];
     public List<SocialPostLike> Likes { get; set; } = [];
