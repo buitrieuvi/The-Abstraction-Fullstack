@@ -136,7 +136,7 @@ export function AuthPage({
         <BalatroCard
           fill
           alwaysAnimate
-          src="https://i.pinimg.com/1200x/77/48/d0/7748d03c4bfb33080f23651a68794762.jpg"
+          src="https://i.pinimg.com/736x/f1/ee/d9/f1eed9cee7aae2ecdf732352972da925.jpg"
           alt="Anime character"
         />
       </section>

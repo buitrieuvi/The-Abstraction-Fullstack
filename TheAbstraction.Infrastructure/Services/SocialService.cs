@@ -32,7 +32,7 @@ public class SocialService(ApplicationDbContext context)
     {
         await EnsureUserAsync(userId, ct);
         if (string.IsNullOrWhiteSpace(content) && images.Count == 0) throw new BadRequestException("Post content or at least one image is required");
-        if (content?.Length > 2000) throw new BadRequestException("Post content cannot exceed 2000 characters");
+        if (content?.Length > 5000) throw new BadRequestException("Post content cannot exceed 5000 characters");
         if (images.Count > MaxImagesPerPost) throw new BadRequestException($"A post can contain up to {MaxImagesPerPost} images");
         if (images.Any(image => image.Data.Length == 0 || image.Data.Length > MaxSizePerImage * 1024 * 1024 || !IsValidImage(image)))
             throw new BadRequestException($"Images must be JPEG, PNG, WebP, or GIF and no larger than {MaxSizePerImage} MB each");
@@ -75,8 +75,8 @@ public class SocialService(ApplicationDbContext context)
         var post = await context.SocialPosts.Include(item => item.Images).Include(item => item.Likes).Include(item => item.Comments)
             .FirstOrDefaultAsync(item => item.Id == postId, ct) ?? throw new NotFoundException("Post not found");
         if (post.AuthorId != userId) throw new ForbiddenOperationException("Only the post author can edit it");
-        if (content.Length > 2000 || (string.IsNullOrWhiteSpace(content) && post.Images.Count == 0))
-            throw new BadRequestException("Post content is required unless the post contains images, and cannot exceed 2000 characters");
+        if (content.Length > 5000 || (string.IsNullOrWhiteSpace(content) && post.Images.Count == 0))
+            throw new BadRequestException("Post content is required unless the post contains images, and cannot exceed 5000 characters");
         post.Content = content.Trim();
         post.ModifiedDate = DateTime.UtcNow;
         await context.SaveChangesAsync(ct);

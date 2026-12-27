@@ -25,7 +25,7 @@ export function CreateProduct({ session, apiBaseUrl }: { session: Session; apiBa
       <div className="listing-fields"><label className="listing-wide">Ảnh sản phẩm (URL công khai)<input name="imageUrl" type="url" placeholder="https://..."/></label>
         <label>Tên sản phẩm<input name="name" required maxLength={120} placeholder="Ví dụ: Bàn làm việc gỗ sồi"/></label>
         <label>Danh mục<select name="categoryId" required defaultValue="" disabled={categories.isPending}><option value="" disabled>Chọn danh mục</option>{(categories.data || []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-        <label className="listing-wide">Mô tả<textarea name="description" rows={4} maxLength={2000} placeholder="Tình trạng, kích thước và thông tin người mua cần biết"/></label>
+        <label className="listing-wide">Mô tả<textarea name="description" rows={4} maxLength={5000} placeholder="Tình trạng, kích thước và thông tin người mua cần biết"/></label>
         <label>Giá bán (VND)<input name="price" type="number" min="0" step="1000" required placeholder="250000"/></label>
         <label>Số lượng<input name="stock" type="number" min="0" required defaultValue="1"/></label>
         <label>Mã SKU<input name="sku" required maxLength={64} placeholder="BAN-GO-001"/></label>
