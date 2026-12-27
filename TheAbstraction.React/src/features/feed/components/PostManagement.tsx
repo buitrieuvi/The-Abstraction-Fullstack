@@ -51,7 +51,7 @@ export function PostManagement({
       >
         <textarea
           aria-label="Sửa nội dung bài viết"
-          maxLength={2000}
+          maxLength={5000}
           value={content}
           onChange={(event) => setContent(event.target.value)}
         />

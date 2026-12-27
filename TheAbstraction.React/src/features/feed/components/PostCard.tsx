@@ -7,8 +7,8 @@ import type { useFeed } from '../hooks/useFeed'
 import type { FeedPost } from '../types'
 import { FeedComments } from './FeedComments'
 import { PostImage } from './PostImage'
-import { PostManagement } from './PostManagement'
 import { PostImageGallery } from "./PostImageGallery";
+import { PostContent } from "./PostContent";
 
 type Props = { post: FeedPost; friends: FeedFriend[]; liked: boolean; toggleLike: ReturnType<typeof useFeed>['toggleLike'] }
 
@@ -21,32 +21,41 @@ export function PostCard({ post, friends, liked, toggleLike }: Props) {
     : friends.find((friend) => friend.userId === post.authorId)
   return (
             <article className="timeline-post">
-              <div className="timeline-post-head">
-                <div className="timeline-author-avatar">
-                  {(author?.fullName || author?.userName || "M")
-                    .trim()
-                    .slice(0, 1)
-                    .toLocaleUpperCase("vi")}
-                </div>
-                <div className="timeline-author">
-                  <b>{author?.fullName || author?.userName || "Thành viên"}</b>
-                  <span>
-                    @{author?.userName || "ban-be"} ·{" "}
+              <div className="space-y-3 py-3">
+                {/* Post title */}
+                <h2 className="
+                  text-center text-2xl font-bold tracking-tight
+                  text-white sm:text-3xl
+                  leading-tight
+                ">
+                  {post.title}
+                </h2>
+
+                {/* Author and date */}
+                <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="text-gray-500">Tác giả</span>
+                    <span className="font-semibold text-gray-200">
+                      {author?.fullName || 'Ẩn danh'}
+                    </span>
+                  </div>
+                  <span className="h-1 w-1 rounded-full bg-gray-600" />
+                  <time className="text-gray-500">
                     {formatRelativeDate(post.createdDate)}
-                  </span>
+                  </time>
                 </div>
-                {post.authorId === session.userId && (
-                  <PostManagement post={post} session={session} />
-                )}
               </div>
-              <p className="timeline-post-content">{post.title}</p>
               {post.imageIds?.length > 0 && (
                 <div
-                  className={`mt-4 columns-2 gap-3 ${
-                    post.imageIds.length === 2
-                      ? "md:columns-2 xl:columns-2"
-                      : "md:columns-3 xl:columns-3"
-                  }`}
+                className={`mt-4 ${
+                  post.imageIds.length === 1
+                    ? "columns-1"
+                    : `columns-2 gap-3 ${
+                        post.imageIds.length === 2
+                          ? "md:columns-2 xl:columns-2"
+                          : "md:columns-3 xl:columns-3"
+                      }`
+                }`}
                 >
                   {post.imageIds.slice(0, 3).map((imageId, index) => (
                     <div
@@ -91,7 +100,7 @@ export function PostCard({ post, friends, liked, toggleLike }: Props) {
                   onClose={() => setGalleryOpen(false)}
                 />
               )}
-              <p className="timeline-post-content">{post.content}</p>
+              <PostContent content={post.content} />
               <div className="timeline-stats">
                 <span>{post.likeCount} lượt thích</span>
                 <span>{post.commentCount} bình luận</span>
