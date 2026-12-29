@@ -16,13 +16,13 @@ public class SocialService(ApplicationDbContext context)
         var friendIds = await context.SocialFriendships.AsNoTracking()
             .Where(x => x.Status == SocialFriendship.Accepted && (x.RequesterId == userId || x.AddresseeId == userId))
             .Select(x => x.RequesterId == userId ? x.AddresseeId : x.RequesterId).ToListAsync(ct);
-        var authorIds = friendIds.Append(userId).ToArray();
+        var authorIds = friendIds.Append(userId).ToList();
         var posts = await context.SocialPosts.AsNoTracking().Where(x => authorIds.Contains(x.AuthorId))
             .OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id)
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(x => new SocialPostDto(x.Id, x.AuthorId, x.Content, x.Title, x.CreatedDate,
                 x.Likes.Count, x.Comments.Count, Array.Empty<string>())).ToListAsync(ct);
-        var postIds = posts.Select(post => post.Id).ToArray();
+        var postIds = posts.Select(post => post.Id).ToList();
         var imageRows = await context.SocialPostImages.AsNoTracking().Where(image => postIds.Contains(image.PostId))
             .OrderBy(image => image.SortOrder).Select(image => new { image.PostId, image.Id }).ToListAsync(ct);
         return posts.Select(post => post with { ImageIds = imageRows.Where(image => image.PostId == post.Id).Select(image => image.Id).ToArray()}).ToList();
