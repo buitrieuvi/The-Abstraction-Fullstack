@@ -1,15 +1,12 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TheAbstraction.Application.Common.Interfaces;
 using TheAbstraction.Application.Common.Interfaces.Auth;
-using TheAbstraction.Domain.Repositories.Command.Base;
-using TheAbstraction.Domain.Repositories.Query.Base;
 using TheAbstraction.Infrastructure.Data;
 using TheAbstraction.Infrastructure.Identity;
-using TheAbstraction.Infrastructure.Repository.Command.Base;
-using TheAbstraction.Infrastructure.Repository.Query.Base;
+using TheAbstraction.Infrastructure.Services;
 using TheAbstraction.Infrastructure.Services.User;
 
 namespace TheAbstraction.Infrastructure
@@ -48,12 +45,11 @@ namespace TheAbstraction.Infrastructure
 
             services.AddScoped<IIdentityService, IdentityService>();
             services.AddScoped<TheAbstraction.Application.Common.Interfaces.User.IUserProfileService, UserProfileService>();
-            services.AddScoped<TheAbstraction.Application.Common.Interfaces.IProductService, TheAbstraction.Infrastructure.Services.ProductService>();
-            services.AddScoped<ICategoryService, TheAbstraction.Infrastructure.Services.CategoryService>();
-            services.AddScoped<TheAbstraction.Infrastructure.Services.SocialService>();
-
-            services.AddScoped(typeof(IQueryRepository<>), typeof(QueryRepository<>));
-            services.AddScoped(typeof(ICommandRepository<>), typeof(CommandRepository<>));
+            services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<ICategoryService, CategoryService>();
+            services.AddScoped<ISocialService, SocialService>();
+            services.AddScoped<IAdminDatabaseService, AdminDatabaseService>();
+            services.AddSingleton<IFileStorageService, LocalFileStorageService>();
 
             return services;
         }

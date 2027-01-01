@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using TheAbstraction.Application.Common.Exceptions;
+using TheAbstraction.Application.Common.Interfaces;
 using TheAbstraction.Application.DTOs.Social;
 using TheAbstraction.Domain.Entities;
 using TheAbstraction.Infrastructure.Data;
 
 namespace TheAbstraction.Infrastructure.Services;
 
-public class SocialService(ApplicationDbContext context)
+public class SocialService(ApplicationDbContext context, IFileStorageService fileStorage) : ISocialService
 {
     private const int MaxImagesPerPost = 20;
     private const int MaxSizePerImage = 5;
@@ -21,7 +22,7 @@ public class SocialService(ApplicationDbContext context)
             .OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id)
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(x => new SocialPostDto(x.Id, x.AuthorId, x.Content, x.Title, x.CreatedDate,
-                x.Likes.Count, x.Comments.Count, Array.Empty<string>())).ToListAsync(ct);
+                x.Likes.Count, x.Comments.Count, Array.Empty<string>(), x.Likes.Any(like => like.UserId == userId))).ToListAsync(ct);
         var postIds = posts.Select(post => post.Id).ToList();
         var imageRows = await context.SocialPostImages.AsNoTracking().Where(image => postIds.Contains(image.PostId))
             .OrderBy(image => image.SortOrder).Select(image => new { image.PostId, image.Id }).ToListAsync(ct);
@@ -37,15 +38,35 @@ public class SocialService(ApplicationDbContext context)
         if (images.Any(image => image.Data.Length == 0 || image.Data.Length > MaxSizePerImage * 1024 * 1024 || !IsValidImage(image)))
             throw new BadRequestException($"Images must be JPEG, PNG, WebP, or GIF and no larger than {MaxSizePerImage} MB each");
         var post = new SocialPost { AuthorId = userId, Content = (content ?? string.Empty).Trim(), Title = (title ?? string.Empty).Trim() };
-        post.Images = images.Select((image, index) => new SocialPostImage
+        var savedPaths = new List<string>();
+        try
         {
-            FileName = Path.GetFileName(image.FileName),
-            ContentType = image.ContentType,
-            Data = image.Data,
-            SortOrder = index
-        }).ToList();
-        context.SocialPosts.Add(post);
-        await context.SaveChangesAsync(ct);
+            for (var index = 0; index < images.Count; index++)
+            {
+                var image = images[index];
+                var entity = new SocialPostImage
+                {
+                    FileName = Path.GetFileName(image.FileName),
+                    ContentType = image.ContentType,
+                    SortOrder = index,
+                    Data = []
+                };
+                entity.StoragePath = await fileStorage.SavePostImageAsync(post.Id, entity.Id, entity.FileName, image.Data, ct);
+                savedPaths.Add(entity.StoragePath);
+                post.Images.Add(entity);
+            }
+            context.SocialPosts.Add(post);
+            await context.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            foreach (var path in savedPaths)
+            {
+                try { await fileStorage.DeleteAsync(path, CancellationToken.None); }
+                catch { /* Best-effort cleanup on failed post creation. */ }
+            }
+            throw;
+        }
         return new(post.Id, post.AuthorId, post.Content, post.Title, post.CreatedDate, 0, 0, post.Images.Select(image => image.Id).ToArray());
     }
 
@@ -56,8 +77,16 @@ public class SocialService(ApplicationDbContext context)
         if (postAuthorId != userId && !await context.SocialFriendships.AsNoTracking().AnyAsync(friendship => friendship.Status == SocialFriendship.Accepted &&
             ((friendship.RequesterId == userId && friendship.AddresseeId == postAuthorId) || (friendship.RequesterId == postAuthorId && friendship.AddresseeId == userId)), ct))
             throw new ForbiddenOperationException("You cannot view this post image");
-        return await context.SocialPostImages.AsNoTracking().Where(image => image.Id == imageId && image.PostId == postId)
-            .Select(image => new SocialPostImageContent(image.FileName, image.ContentType, image.Data)).FirstOrDefaultAsync(ct);
+        var image = await context.SocialPostImages.AsNoTracking().Where(image => image.Id == imageId && image.PostId == postId)
+            .Select(image => new { image.FileName, image.ContentType, image.StoragePath, image.Data }).FirstOrDefaultAsync(ct);
+        if (image is null) return null;
+        if (!string.IsNullOrWhiteSpace(image.StoragePath))
+        {
+            var data = await fileStorage.ReadAsync(image.StoragePath, ct);
+            return data is null ? null : new SocialPostImageContent(image.FileName, image.ContentType, data);
+        }
+        // Fallback for legacy images stored as BLOB in SQLite.
+        return new SocialPostImageContent(image.FileName, image.ContentType, image.Data);
     }
 
     public async Task<bool> DeletePostAsync(string userId, string postId, CancellationToken ct)
@@ -67,6 +96,7 @@ public class SocialService(ApplicationDbContext context)
         if (post.AuthorId != userId) throw new ForbiddenOperationException("Only the post author can delete it");
         context.SocialPosts.Remove(post);
         await context.SaveChangesAsync(ct);
+        await fileStorage.DeletePostDirectoryAsync(postId, ct);
         return true;
     }
 
@@ -91,7 +121,7 @@ public class SocialService(ApplicationDbContext context)
             throw new ForbiddenOperationException("Only friends can view this user's posts");
         var posts = await context.SocialPosts.AsNoTracking().Where(post => post.AuthorId == authorId)
             .OrderByDescending(post => post.CreatedDate).ThenByDescending(post => post.Id).Take(100)
-            .Select(post => new SocialPostDto(post.Id, post.AuthorId, post.Content, post.Title, post.CreatedDate, post.Likes.Count, post.Comments.Count, Array.Empty<string>()))
+            .Select(post => new SocialPostDto(post.Id, post.AuthorId, post.Content, post.Title, post.CreatedDate, post.Likes.Count, post.Comments.Count, Array.Empty<string>(), post.Likes.Any(like => like.UserId == viewerId)))
             .ToListAsync(ct);
         var ids = posts.Select(post => post.Id).ToArray();
         var imageRows = await context.SocialPostImages.AsNoTracking().Where(image => ids.Contains(image.PostId))

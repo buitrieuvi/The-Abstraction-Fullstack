@@ -1,6 +1,4 @@
-using Microsoft.AspNetCore.Http;
 using Moq;
-using System.Security.Claims;
 using TheAbstraction.Application.Commands.User;
 using TheAbstraction.Application.Common.Exceptions;
 using TheAbstraction.Application.Common.Interfaces.Auth;
@@ -73,14 +71,13 @@ public class User_Service_Tests
     }
 
     [Fact]
-    public async Task DeleteUser_ThrowsWhenRequestHasNoAuthenticatedUser()
+    public async Task DeleteUser_ThrowsWhenActorIsMissing()
     {
         var identityService = new Mock<IIdentityService>();
-        var contextAccessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext() };
-        var handler = new DeleteUserCommandHandler(identityService.Object, contextAccessor);
+        var handler = new DeleteUserCommandHandler(identityService.Object);
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => handler.Handle(
-            new DeleteUserCommand { UserId = "user-id" }, CancellationToken.None));
+            new DeleteUserCommand { UserId = "user-id", ActorUserId = string.Empty, IsAdmin = false }, CancellationToken.None));
 
         identityService.Verify(service => service.DeleteUserAsync(It.IsAny<string>()), Times.Never);
     }
@@ -89,16 +86,39 @@ public class User_Service_Tests
     public async Task DeleteUser_AllowsUserToDeleteOwnAccount()
     {
         var identityService = new Mock<IIdentityService>();
-        identityService.Setup(service => service.GetUserRolesAsync("user-id")).ReturnsAsync([]);
         identityService.Setup(service => service.DeleteUserAsync("user-id")).ReturnsAsync(true);
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, "user-id")], "test"));
-        var contextAccessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = principal } };
-        var handler = new DeleteUserCommandHandler(identityService.Object, contextAccessor);
+        var handler = new DeleteUserCommandHandler(identityService.Object);
 
-        var result = await handler.Handle(new DeleteUserCommand { UserId = "user-id" }, CancellationToken.None);
+        var result = await handler.Handle(
+            new DeleteUserCommand { UserId = "user-id", ActorUserId = "user-id", IsAdmin = false }, CancellationToken.None);
 
         Assert.Equal(1, result);
         identityService.VerifyAll();
+    }
+
+    [Fact]
+    public async Task DeleteUser_AllowsAdminToDeleteAnotherAccount()
+    {
+        var identityService = new Mock<IIdentityService>();
+        identityService.Setup(service => service.DeleteUserAsync("target-id")).ReturnsAsync(true);
+        var handler = new DeleteUserCommandHandler(identityService.Object);
+
+        var result = await handler.Handle(
+            new DeleteUserCommand { UserId = "target-id", ActorUserId = "admin-id", IsAdmin = true }, CancellationToken.None);
+
+        Assert.Equal(1, result);
+        identityService.VerifyAll();
+    }
+
+    [Fact]
+    public async Task DeleteUser_ThrowsWhenNonAdminDeletesAnotherAccount()
+    {
+        var identityService = new Mock<IIdentityService>();
+        var handler = new DeleteUserCommandHandler(identityService.Object);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => handler.Handle(
+            new DeleteUserCommand { UserId = "target-id", ActorUserId = "other-user", IsAdmin = false }, CancellationToken.None));
+
+        identityService.Verify(service => service.DeleteUserAsync(It.IsAny<string>()), Times.Never);
     }
 }

@@ -11,7 +11,7 @@ namespace TheAbstraction.Application.Queries.Role
 {
     public class GetRoleByIdQuery : IRequest<RoleResponseDTO>
     {
-        public string RoleId { get; set; }
+        public string RoleId { get; set; } = string.Empty;
     }
 
     public class GetRoleByIdQueryHandler(IIdentityService identityService) : IRequestHandler<GetRoleByIdQuery, RoleResponseDTO>

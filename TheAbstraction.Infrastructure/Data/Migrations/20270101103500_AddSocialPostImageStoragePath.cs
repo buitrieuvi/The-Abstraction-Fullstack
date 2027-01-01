@@ -1,18 +1,18 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace TheAbstraction.Infrastructure.Migrations
+namespace TheAbstraction.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddSocialPostsTitle : Migration
+    public partial class AddSocialPostImageStoragePath : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
-                name: "Title",
-                table: "SocialPosts",
+                name: "StoragePath",
+                table: "SocialPostImages",
                 type: "TEXT",
                 nullable: true);
         }
@@ -21,8 +21,8 @@ namespace TheAbstraction.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "Title",
-                table: "SocialPosts");
+                name: "StoragePath",
+                table: "SocialPostImages");
         }
     }
 }

@@ -17,6 +17,7 @@ public class SocialPostImage : BaseEntity
     public string FileName { get; set; } = string.Empty;
     public string ContentType { get; set; } = string.Empty;
     public int SortOrder { get; set; }
+    public string? StoragePath { get; set; }
     public byte[] Data { get; set; } = [];
 }
 

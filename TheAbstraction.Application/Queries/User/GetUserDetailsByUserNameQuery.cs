@@ -11,7 +11,7 @@ namespace TheAbstraction.Application.Queries.User
 {
     public class GetUserDetailsByUserNameQuery : IRequest<UserDetailsResponseDTO>
     {
-        public string UserName { get; set; }
+        public string UserName { get; set; } = string.Empty;
     }
 
     public class GetUserDetailsByUserNameQueryHandler(IIdentityService identityService) : IRequestHandler<GetUserDetailsByUserNameQuery, UserDetailsResponseDTO>

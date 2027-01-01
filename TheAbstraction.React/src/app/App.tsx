@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { AdminRoutes, SocialRoutes } from '@/app/router'
 import { type AuthSession } from '@/features/auth/types'
@@ -16,16 +16,16 @@ export default function App() {
     setSession(next)
     navigate(tokenHasAdminRole(next.token) && location.pathname === '/admin/login' ? '/admin' : '/', { replace: true })
   }
-  const signOut = () => {
+  const signOut = useCallback(() => {
     localStorage.removeItem('abstraction-user')
     setSession(null)
     navigate('/login', { replace: true })
-  }
+  }, [navigate])
 
   useEffect(() => {
     window.addEventListener('auth:expired', signOut)
     return () => window.removeEventListener('auth:expired', signOut)
-  })
+  }, [signOut])
 
   if (!session) {
     const path = location.pathname

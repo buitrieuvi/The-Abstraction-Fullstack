@@ -1,6 +1,6 @@
 namespace TheAbstraction.Application.DTOs.Social;
 
-public record SocialPostDto(string Id, string AuthorId, string Content, string Title, DateTime CreatedDate, int LikeCount, int CommentCount, IReadOnlyList<string> ImageIds);
+public record SocialPostDto(string Id, string AuthorId, string Content, string Title, DateTime CreatedDate, int LikeCount, int CommentCount, IReadOnlyList<string> ImageIds, bool IsLikedByMe = false);
 public record SocialCommentDto(string Id, string PostId, string AuthorId, string Content, DateTime CreatedDate);
 public record FriendDto(string UserId, string UserName, string FullName, string Status, DateTime CreatedDate);
 public record CreatePostRequest(string Content);

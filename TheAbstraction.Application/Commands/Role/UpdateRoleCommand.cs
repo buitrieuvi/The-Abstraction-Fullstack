@@ -10,8 +10,8 @@ namespace TheAbstraction.Application.Commands.Role
 {
     public class UpdateRoleCommand : IRequest<int>
     {
-        public string RoleId { get; set; }
-        public string RoleName { get; set; }
+        public string RoleId { get; set; } = string.Empty;
+        public string RoleName { get; set; } = string.Empty;
     }
 
     public class UpdateRoleCommandHandler(IIdentityService identityService) : IRequestHandler<UpdateRoleCommand, int>

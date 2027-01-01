@@ -62,7 +62,12 @@ public class UserController(IMediator mediator) : ControllerBase
     [Authorize(Roles = "admin,Administrator")]
     public async Task<IActionResult> DeleteUser(string id)
     {
-        var result = await mediator.Send(new DeleteUserCommand { UserId = id });
+        var result = await mediator.Send(new DeleteUserCommand
+        {
+            UserId = id,
+            ActorUserId = CurrentUserId ?? string.Empty,
+            IsAdmin = IsAdmin
+        });
         return result > 0 ? NoContent() : NotFound();
     }
 

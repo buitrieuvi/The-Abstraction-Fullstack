@@ -10,7 +10,7 @@ namespace TheAbstraction.Application.Commands.Role
 {
     public class DeleteRoleCommand : IRequest<bool>
     {
-        public string RoleId { get; set; }
+        public string RoleId { get; set; } = string.Empty;
     }
 
     public class DeleteRoleCommandHandler(IIdentityService identityService) : IRequestHandler<DeleteRoleCommand, bool>

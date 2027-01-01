@@ -391,6 +391,9 @@ namespace TheAbstraction.Infrastructure.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("StoragePath")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PostId", "SortOrder");

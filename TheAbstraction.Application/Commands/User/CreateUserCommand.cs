@@ -10,12 +10,12 @@ namespace TheAbstraction.Application.Commands.User
 {
     public class CreateUserCommand : IRequest<string>
     {
-        public string FullName { get; set; }
-        public string UserName { get; set; }
-        public string Email { get; set; }
-        public string Password { get; set; }
-        public string ConfirmationPassword { get; set; }
-        public List<string> Roles { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string ConfirmationPassword { get; set; } = string.Empty;
+        public List<string> Roles { get; set; } = [];
     }
 
     public class CreateUserCommandHandler(IIdentityService identityService) : IRequestHandler<CreateUserCommand, string>

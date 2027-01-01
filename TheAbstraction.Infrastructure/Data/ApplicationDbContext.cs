@@ -1,4 +1,4 @@
-﻿using TheAbstraction.Domain.Entities;
+using TheAbstraction.Domain.Entities;
 using TheAbstraction.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +47,26 @@ namespace TheAbstraction.Infrastructure.Data
             modelBuilder.Entity<SocialMessage>().HasOne<ApplicationUser>().WithMany().HasForeignKey(message => message.SenderId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<SocialMessage>().HasOne<ApplicationUser>().WithMany().HasForeignKey(message => message.RecipientId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<SocialMessage>().HasIndex(message => new { message.SenderId, message.RecipientId, message.CreatedDate });
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+            // Preserve compatibility with existing migrations created before Nullable was enabled on Domain.
+            modelBuilder.Entity<SocialPost>().Property(post => post.AuthorId).IsRequired(false);
+            modelBuilder.Entity<SocialPost>().Property(post => post.Title).IsRequired(false);
+            modelBuilder.Entity<SocialPost>().Property(post => post.Content).IsRequired(false);
+            modelBuilder.Entity<SocialPostImage>().Property(image => image.PostId).IsRequired(false);
+            modelBuilder.Entity<SocialPostImage>().Property(image => image.FileName).IsRequired(false);
+            modelBuilder.Entity<SocialPostImage>().Property(image => image.ContentType).IsRequired(false);
+            modelBuilder.Entity<SocialPostImage>().Property(image => image.Data).IsRequired(false);
+            modelBuilder.Entity<SocialComment>().Property(comment => comment.PostId).IsRequired(false);
+            modelBuilder.Entity<SocialComment>().Property(comment => comment.AuthorId).IsRequired(false);
+            modelBuilder.Entity<SocialComment>().Property(comment => comment.Content).IsRequired(false);
+            modelBuilder.Entity<SocialPostLike>().Property(like => like.PostId).IsRequired(false);
+            modelBuilder.Entity<SocialPostLike>().Property(like => like.UserId).IsRequired(false);
+            modelBuilder.Entity<SocialFriendship>().Property(friendship => friendship.RequesterId).IsRequired(false);
+            modelBuilder.Entity<SocialFriendship>().Property(friendship => friendship.AddresseeId).IsRequired(false);
+            modelBuilder.Entity<SocialFriendship>().Property(friendship => friendship.Status).IsRequired(false);
+            modelBuilder.Entity<SocialMessage>().Property(message => message.SenderId).IsRequired(false);
+            modelBuilder.Entity<SocialMessage>().Property(message => message.RecipientId).IsRequired(false);
+            modelBuilder.Entity<SocialMessage>().Property(message => message.Content).IsRequired(false);
         }
     }
 }

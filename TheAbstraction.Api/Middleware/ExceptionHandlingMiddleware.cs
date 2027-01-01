@@ -16,7 +16,9 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             var statusCode = exception switch
             {
                 BadRequestException or ValidationException => StatusCodes.Status400BadRequest,
+                UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
                 NotFoundException => StatusCodes.Status404NotFound,
+                ConflictException => StatusCodes.Status409Conflict,
                 ForbiddenAccessException => StatusCodes.Status403Forbidden,
                 ForbiddenOperationException => StatusCodes.Status403Forbidden,
                 _ => StatusCodes.Status500InternalServerError

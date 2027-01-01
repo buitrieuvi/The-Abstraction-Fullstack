@@ -5,7 +5,7 @@ namespace TheAbstraction.Application.Commands.Role;
 
 public class CreateRoleCommand : IRequest<int>
 {
-    public string RoleName { get; set; }
+    public string RoleName { get; set; } = string.Empty;
 }
 
 public class CreateRoleCommandHandler(IIdentityService identityService) : IRequestHandler<CreateRoleCommand, int>

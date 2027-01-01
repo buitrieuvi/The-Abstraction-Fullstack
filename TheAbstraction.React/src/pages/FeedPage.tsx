@@ -9,7 +9,7 @@ import { useFriends } from '@/features/friends/hooks/useFriends'
 export function FeedPage() {
   const session = useAuth()
   const { data: friends = [] } = useFriends()
-  const { feed, publish, toggleLike, likedIds, posts } = useFeed()
+  const { feed, publish, toggleLike, posts } = useFeed()
   return (
     <section className="timeline-page mx-auto w-full">
       <div className="timeline-heading">
@@ -61,7 +61,7 @@ export function FeedPage() {
 
       <div className="timeline-list">
         {posts.map((post) => (
-          <PostCard key={post.id} post={post} friends={friends} liked={likedIds.includes(post.id)} toggleLike={toggleLike} />
+          <PostCard key={post.id} post={post} friends={friends} liked={Boolean(post.isLikedByMe)} toggleLike={toggleLike} />
         ))}
       </div>
       {feed.hasNextPage && (
