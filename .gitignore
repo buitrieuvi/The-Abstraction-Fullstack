@@ -361,3 +361,23 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local databases, backups, and extracted media
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.db-x-*
+*.bak
+
+# Installers / local binaries
+*.exe
+*.msi
+
+# Local uploaded media
+App_Data/
+uploads/
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
