@@ -1,4 +1,4 @@
-﻿using TheAbstraction.Application.Common.Exceptions;
+using TheAbstraction.Application.Common.Exceptions;
 using TheAbstraction.Application.Common.Interfaces;
 using MediatR;
 using TheAbstraction.Application.Common.Interfaces.Auth;

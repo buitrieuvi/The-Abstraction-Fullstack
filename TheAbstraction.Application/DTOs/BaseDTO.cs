@@ -1,4 +1,4 @@
-﻿namespace TheAbstraction.Application.DTOs
+namespace TheAbstraction.Application.DTOs
 {
     public class BaseDTO
     {
