@@ -364,6 +364,7 @@ FodyWeavers.xsd
 
 # Local databases, backups, and extracted media
 *.db
+!TheAbstraction.Api/MyDatabase.db
 *.db-shm
 *.db-wal
 *.db-journal
@@ -374,9 +375,13 @@ FodyWeavers.xsd
 *.exe
 *.msi
 
-# Local uploaded media
+# Local uploaded media (track API uploads folder only)
 App_Data/
 uploads/
+!TheAbstraction.Api/App_Data/
+TheAbstraction.Api/App_Data/*
+!TheAbstraction.Api/App_Data/uploads/
+!TheAbstraction.Api/App_Data/uploads/**
 
 # Editor / OS clutter
 .DS_Store

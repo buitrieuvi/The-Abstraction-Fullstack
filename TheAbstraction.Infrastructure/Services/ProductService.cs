@@ -2,14 +2,16 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TheAbstraction.Application.Common.Exceptions;
 using TheAbstraction.Application.Common.Interfaces;
+using TheAbstraction.Application.DTOs.Media;
 using TheAbstraction.Application.DTOs.Product;
 using TheAbstraction.Domain.Entities;
 using TheAbstraction.Infrastructure.Data;
 
 namespace TheAbstraction.Infrastructure.Services;
 
-public class ProductService(ApplicationDbContext context) : IProductService
+public class ProductService(ApplicationDbContext context, IFileStorageService fileStorage) : IProductService
 {
+    private const int MaxImagesPerProduct = 10;
     public async Task<ProductResponseDTO> CreateAsync(ProductWriteRequest request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.OwnerId)) throw new BadRequestException("Product owner is required");
@@ -26,7 +28,7 @@ public class ProductService(ApplicationDbContext context) : IProductService
     {
         Validate(request);
         await ValidateSkusAsync(request, id, cancellationToken);
-        var product = await context.Products.Include(x => x.Variants).Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id && x.OwnerId == ownerId, cancellationToken)
+        var product = await context.Products.Include(x => x.Variants).Include(x => x.Images).Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id && x.OwnerId == ownerId, cancellationToken)
             ?? throw new NotFoundException("Product not found");
         await ApplyAsync(product, request, cancellationToken);
         product.ModifiedDate = DateTime.UtcNow;
@@ -40,6 +42,8 @@ public class ProductService(ApplicationDbContext context) : IProductService
         if (product is null) return false;
         context.Products.Remove(product);
         await context.SaveChangesAsync(cancellationToken);
+        try { await fileStorage.DeleteDirectoryAsync("products", id, cancellationToken); }
+        catch { /* Best-effort cleanup of deleted product images. */ }
         return true;
     }
 
@@ -49,7 +53,8 @@ public class ProductService(ApplicationDbContext context) : IProductService
         if (product is null) return false;
         var variant = product.Variants.FirstOrDefault(x => x.Id == variantId);
         if (variant is null) return false;
-        if (product.Variants.Count == 1)
+        var deletingProduct = product.Variants.Count == 1;
+        if (deletingProduct)
             context.Products.Remove(product);
         else
         {
@@ -58,12 +63,17 @@ public class ProductService(ApplicationDbContext context) : IProductService
             for (var i = 0; i < remaining.Count; i++) remaining[i].SortOrder = i;
         }
         await context.SaveChangesAsync(cancellationToken);
+        if (deletingProduct)
+        {
+            try { await fileStorage.DeleteDirectoryAsync("products", productId, cancellationToken); }
+            catch { /* Best-effort cleanup of deleted product images. */ }
+        }
         return true;
     }
 
     public async Task<ProductResponseDTO> SortVariantsAsync(string productId, string ownerId, IReadOnlyList<string> variantIds, CancellationToken cancellationToken)
     {
-        var product = await context.Products.Include(x => x.Variants).Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == productId && x.OwnerId == ownerId, cancellationToken)
+        var product = await context.Products.Include(x => x.Variants).Include(x => x.Images).Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == productId && x.OwnerId == ownerId, cancellationToken)
             ?? throw new NotFoundException("Product not found");
         if (variantIds is null || variantIds.Count != product.Variants.Count || variantIds.Distinct(StringComparer.Ordinal).Count() != product.Variants.Count ||
             !variantIds.ToHashSet(StringComparer.Ordinal).SetEquals(product.Variants.Select(x => x.Id)))
@@ -77,22 +87,96 @@ public class ProductService(ApplicationDbContext context) : IProductService
 
     public async Task<ProductResponseDTO> GetAsync(string id, CancellationToken cancellationToken)
     {
-        var product = await context.Products.AsNoTracking().Include(x => x.Variants).Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
+        var product = await context.Products.AsNoTracking().Include(x => x.Variants).Include(x => x.Images).Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
             ?? throw new NotFoundException("Product not found");
         return await ToResponseAsync(product, cancellationToken);
     }
 
     public async Task<IReadOnlyList<ProductResponseDTO>> GetAllAsync(CancellationToken cancellationToken)
     {
-        var products = await context.Products.AsNoTracking().Include(x => x.Variants).Include(x => x.Category).OrderBy(x => x.Name).ToListAsync(cancellationToken);
+        var products = await context.Products.AsNoTracking().Include(x => x.Variants).Include(x => x.Images).Include(x => x.Category).OrderBy(x => x.Name).ToListAsync(cancellationToken);
         return await ToResponsesAsync(products, cancellationToken);
     }
 
     public async Task<IReadOnlyList<ProductResponseDTO>> GetMineAsync(string ownerId, CancellationToken cancellationToken)
     {
-        var products = await context.Products.AsNoTracking().Include(x => x.Variants).Include(x => x.Category)
+        var products = await context.Products.AsNoTracking().Include(x => x.Variants).Include(x => x.Images).Include(x => x.Category)
             .Where(x => x.OwnerId == ownerId).OrderByDescending(x => x.ModifiedDate).ToListAsync(cancellationToken);
         return await ToResponsesAsync(products, cancellationToken);
+    }
+
+    public async Task<ProductResponseDTO> AddImagesAsync(string productId, string ownerId, IReadOnlyList<ImageUpload> images, CancellationToken cancellationToken)
+    {
+        if (images.Count == 0) throw new BadRequestException("At least one image is required");
+        var product = await context.Products.Include(x => x.Variants).Include(x => x.Images).Include(x => x.Category)
+            .FirstOrDefaultAsync(x => x.Id == productId && x.OwnerId == ownerId, cancellationToken)
+            ?? throw new NotFoundException("Product not found");
+        if (product.Images.Count + images.Count > MaxImagesPerProduct)
+            throw new BadRequestException($"A product can contain up to {MaxImagesPerProduct} images");
+        foreach (var image in images)
+            ImageValidation.ValidateOrThrow(image);
+
+        var nextOrder = product.Images.Count == 0 ? 0 : product.Images.Max(i => i.SortOrder) + 1;
+        var savedPaths = new List<string>();
+        try
+        {
+            foreach (var image in images)
+            {
+                var entity = new ProductImage
+                {
+                    ProductId = product.Id,
+                    FileName = Path.GetFileName(image.FileName),
+                    ContentType = image.ContentType,
+                    SortOrder = nextOrder++
+                };
+                entity.StoragePath = await fileStorage.SaveImageAsync("products", product.Id, entity.Id, entity.FileName, image.Data, cancellationToken);
+                savedPaths.Add(entity.StoragePath);
+                product.Images.Add(entity);
+            }
+            product.ModifiedDate = DateTime.UtcNow;
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            foreach (var path in savedPaths)
+            {
+                try { await fileStorage.DeleteAsync(path, CancellationToken.None); }
+                catch { /* Best-effort cleanup on failed upload. */ }
+            }
+            throw;
+        }
+        return await ToResponseAsync(product, cancellationToken);
+    }
+
+    public async Task<bool> DeleteImageAsync(string productId, string imageId, string ownerId, CancellationToken cancellationToken)
+    {
+        var product = await context.Products.Include(x => x.Images)
+            .FirstOrDefaultAsync(x => x.Id == productId && x.OwnerId == ownerId, cancellationToken);
+        if (product is null) return false;
+        var image = product.Images.FirstOrDefault(i => i.Id == imageId);
+        if (image is null) return false;
+
+        var storagePath = image.StoragePath;
+        context.ProductImages.Remove(image);
+        var remaining = product.Images.Where(i => i.Id != imageId).OrderBy(i => i.SortOrder).ToList();
+        for (var i = 0; i < remaining.Count; i++) remaining[i].SortOrder = i;
+        product.ModifiedDate = DateTime.UtcNow;
+        await context.SaveChangesAsync(cancellationToken);
+
+        try { await fileStorage.DeleteAsync(storagePath, cancellationToken); }
+        catch { /* Best-effort cleanup of deleted image file. */ }
+        return true;
+    }
+
+    public async Task<StoredImageContent?> GetImageAsync(string productId, string imageId, CancellationToken cancellationToken)
+    {
+        var image = await context.ProductImages.AsNoTracking()
+            .Where(i => i.ProductId == productId && i.Id == imageId)
+            .Select(i => new { i.FileName, i.ContentType, i.StoragePath })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (image is null) return null;
+        var data = await fileStorage.ReadAsync(image.StoragePath, cancellationToken);
+        return data is null ? null : new StoredImageContent(image.FileName, image.ContentType, data);
     }
 
     private static void Validate(ProductWriteRequest request)
@@ -154,6 +238,7 @@ public class ProductService(ApplicationDbContext context) : IProductService
         OwnerId = product.OwnerId, OwnerName = ownerName, OwnerUserName = ownerUserName,
         CategoryId = product.CategoryId, CategoryName = product.Category?.Name ?? string.Empty,
         CreatedDate = product.CreatedDate, ModifiedDate = product.ModifiedDate,
+        ImageIds = product.Images.OrderBy(i => i.SortOrder).Select(i => i.Id).ToList(),
         Variants = product.Variants.OrderBy(v => v.SortOrder).Select(v => new ProductVariantResponseDTO { Id = v.Id, Sku = v.Sku, Price = v.Price, Stock = v.Stock, SortOrder = v.SortOrder, Attributes = DeserializeAttributes(v.DynamicAttributes) }).ToList()
     };
 

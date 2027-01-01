@@ -16,15 +16,19 @@ public sealed class LocalFileStorageService : IFileStorageService
         _rootPath = Path.GetFullPath(baseDir);
     }
 
-    public async Task<string> SavePostImageAsync(string postId, string imageId, string fileName, byte[] data, CancellationToken ct)
+    public Task<string> SavePostImageAsync(string postId, string imageId, string fileName, byte[] data, CancellationToken ct) =>
+        SaveImageAsync("social", postId, imageId, fileName, data, ct);
+
+    public async Task<string> SaveImageAsync(string folder, string ownerId, string imageId, string fileName, byte[] data, CancellationToken ct)
     {
-        var safePostId = SanitizeSegment(postId);
+        var safeFolder = SanitizeSegment(folder);
+        var safeOwnerId = SanitizeSegment(ownerId);
         var safeImageId = SanitizeSegment(imageId);
         var ext = Path.GetExtension(Path.GetFileName(fileName));
         if (string.IsNullOrEmpty(ext) || ext.Length > 10 || ext.Any(c => !char.IsLetterOrDigit(c) && c != '.'))
             ext = ".bin";
 
-        var relativePath = Path.Combine("social", safePostId, $"{safeImageId}{ext.ToLowerInvariant()}");
+        var relativePath = Path.Combine(safeFolder, safeOwnerId, $"{safeImageId}{ext.ToLowerInvariant()}");
         var fullPath = ResolveSafePath(relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         await File.WriteAllBytesAsync(fullPath, data, ct);
@@ -46,10 +50,14 @@ public sealed class LocalFileStorageService : IFileStorageService
         return Task.CompletedTask;
     }
 
-    public Task DeletePostDirectoryAsync(string postId, CancellationToken ct)
+    public Task DeletePostDirectoryAsync(string postId, CancellationToken ct) =>
+        DeleteDirectoryAsync("social", postId, ct);
+
+    public Task DeleteDirectoryAsync(string folder, string ownerId, CancellationToken ct)
     {
-        var safePostId = SanitizeSegment(postId);
-        var dir = ResolveSafePath(Path.Combine("social", safePostId));
+        var safeFolder = SanitizeSegment(folder);
+        var safeOwnerId = SanitizeSegment(ownerId);
+        var dir = ResolveSafePath(Path.Combine(safeFolder, safeOwnerId));
         if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         return Task.CompletedTask;
     }

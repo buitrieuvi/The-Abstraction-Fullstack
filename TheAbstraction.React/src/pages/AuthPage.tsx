@@ -71,7 +71,7 @@ export function AuthPage({
       onAuthenticated({
         ...result,
         name: result.name || String(data.get("fullName") || userName),
-        userName: result.name || userName,
+        userName: result.userName || userName,
       });
     } catch (cause) {
       setError(

@@ -10,7 +10,9 @@ public class UserProfileResponseDTO
     public string? Headline { get; set; }
     public string? Location { get; set; }
     public string? AvatarUrl { get; set; }
+    public string? AvatarImageId { get; set; }
     public string? CoverImageUrl { get; set; }
+    public string? CoverImageId { get; set; }
     public string? WebsiteUrl { get; set; }
     public string? Pronouns { get; set; }
     public DateTime? DateOfBirth { get; set; }

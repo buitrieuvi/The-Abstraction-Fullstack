@@ -37,7 +37,8 @@ namespace TheAbstraction.Application.Commands.Auth
             return new AuthResponseDTO()
             {
                 UserId = userId,
-                Name = userName,
+                Name = string.IsNullOrWhiteSpace(fullName) ? userName : fullName,
+                UserName = userName,
                 Token = token
             };
 

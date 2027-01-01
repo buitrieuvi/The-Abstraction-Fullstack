@@ -10,6 +10,7 @@ public class ProductResponseDTO : BaseDTO
     public string? OwnerId { get; set; }
     public string? OwnerName { get; set; }
     public string? OwnerUserName { get; set; }
+    public List<string> ImageIds { get; set; } = [];
     public List<ProductVariantResponseDTO> Variants { get; set; } = [];
 }
 

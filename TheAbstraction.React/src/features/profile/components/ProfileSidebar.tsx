@@ -1,6 +1,7 @@
 import { FiEdit2, FiExternalLink, FiMapPin } from 'react-icons/fi'
 import { Button } from '@/components/ui/button'
 import { SELF_AVATAR } from '@/lib/constants'
+import { resolveAvatarUrl, resolveCoverUrl } from '@/lib/media'
 import { row } from '../styles'
 import type { ProfileUser, UserProfile } from '../types'
 
@@ -8,20 +9,22 @@ type Props = { user: ProfileUser; profile: UserProfile; isSelf: boolean; editing
 
 export function ProfileSidebar({ user, profile, isSelf, editing, onToggleEdit }: Props) {
   const socials = Object.entries(profile.socialLinks || {}).filter(([, url]) => url)
+  const coverUrl = resolveCoverUrl(profile, user.id)
+  const avatarUrl = resolveAvatarUrl(profile, user.id)
   return (
       <aside className="overflow-hidden rounded-2xl border border-border bg-card md:sticky md:top-6 md:max-h-[calc(100vh-3rem)] md:overflow-y-auto">
         <div
           className="h-32 bg-gradient-to-br from-[#c9785c] to-[#5b3a52] bg-cover bg-center"
           style={
-            profile.coverImageUrl
-              ? { backgroundImage: `url("${profile.coverImageUrl}")` }
+            coverUrl
+              ? { backgroundImage: `url("${coverUrl}")` }
               : undefined
           }
         />
         <div className="flex flex-col gap-3 px-5 pb-5">
           <img
             className="relative -mt-12 size-24 rounded-full border-4 border-card bg-muted object-cover"
-            src={profile.avatarUrl || SELF_AVATAR}
+            src={avatarUrl}
             alt=""
             onError={(e) => {
               e.currentTarget.src = SELF_AVATAR;
