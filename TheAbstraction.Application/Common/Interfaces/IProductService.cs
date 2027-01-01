@@ -1,4 +1,5 @@
 #nullable enable
+using TheAbstraction.Application.DTOs.Media;
 using TheAbstraction.Application.DTOs.Product;
 
 namespace TheAbstraction.Application.Common.Interfaces;
@@ -13,6 +14,9 @@ public interface IProductService
     Task<ProductResponseDTO> GetAsync(string id, CancellationToken cancellationToken);
     Task<IReadOnlyList<ProductResponseDTO>> GetAllAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<ProductResponseDTO>> GetMineAsync(string ownerId, CancellationToken cancellationToken);
+    Task<ProductResponseDTO> AddImagesAsync(string productId, string ownerId, IReadOnlyList<ImageUpload> images, CancellationToken cancellationToken);
+    Task<bool> DeleteImageAsync(string productId, string imageId, string ownerId, CancellationToken cancellationToken);
+    Task<StoredImageContent?> GetImageAsync(string productId, string imageId, CancellationToken cancellationToken);
 }
 
 public class ProductWriteRequest

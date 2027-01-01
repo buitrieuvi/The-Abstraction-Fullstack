@@ -3,10 +3,11 @@ import { FiImage } from 'react-icons/fi'
 import { Card } from '@/components/ui/card'
 import { type Product } from '@/features/marketplace/types'
 import { attribute, money } from '@/features/marketplace/utils'
+import { resolveProductImage } from '@/lib/media'
 
 export function ProductCard({ product, index }: { product: Product; index: number }) {
   const variant = product.variants?.[0]
-  const image = attribute(variant, 'imageUrl')
+  const image = resolveProductImage(product)
   return <Link to={`/products/${product.id}`} className="rounded-xl focus-visible:outline-2 focus-visible:outline-ring">
     <Card className="h-full gap-0 overflow-hidden border p-0 hover:border-primary">
       <div className="grid aspect-4/3 place-items-center bg-muted">

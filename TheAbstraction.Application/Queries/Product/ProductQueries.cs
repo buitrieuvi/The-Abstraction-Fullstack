@@ -1,5 +1,6 @@
 using MediatR;
 using TheAbstraction.Application.Common.Interfaces;
+using TheAbstraction.Application.DTOs.Media;
 using TheAbstraction.Application.DTOs.Product;
 
 namespace TheAbstraction.Application.Queries.Product;
@@ -7,6 +8,7 @@ namespace TheAbstraction.Application.Queries.Product;
 public record GetProductQuery(string Id) : IRequest<ProductResponseDTO>;
 public record GetAllProductsQuery : IRequest<IReadOnlyList<ProductResponseDTO>>;
 public record GetMyProductsQuery(string OwnerId) : IRequest<IReadOnlyList<ProductResponseDTO>>;
+public record GetProductImageQuery(string ProductId, string ImageId) : IRequest<StoredImageContent?>;
 
 public class GetProductQueryHandler(IProductService service) : IRequestHandler<GetProductQuery, ProductResponseDTO>
 {
@@ -21,4 +23,9 @@ public class GetAllProductsQueryHandler(IProductService service) : IRequestHandl
 public class GetMyProductsQueryHandler(IProductService service) : IRequestHandler<GetMyProductsQuery, IReadOnlyList<ProductResponseDTO>>
 {
     public Task<IReadOnlyList<ProductResponseDTO>> Handle(GetMyProductsQuery request, CancellationToken cancellationToken) => service.GetMineAsync(request.OwnerId, cancellationToken);
+}
+
+public class GetProductImageQueryHandler(IProductService service) : IRequestHandler<GetProductImageQuery, StoredImageContent?>
+{
+    public Task<StoredImageContent?> Handle(GetProductImageQuery request, CancellationToken cancellationToken) => service.GetImageAsync(request.ProductId, request.ImageId, cancellationToken);
 }

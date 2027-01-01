@@ -4,15 +4,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FiArrowLeft, FiPlus } from 'react-icons/fi'
 import { Button } from '@/components/ui/button'
 import { CATEGORY_KEY, PRODUCT_KEY, type Category, type Product, type Session } from '@/features/marketplace/types'
-import { api } from '@/features/marketplace/api'
+import { api, uploadProductImages } from '@/features/marketplace/api'
+import { ProductImagePicker } from '@/features/marketplace/components/ProductImagePicker'
 
 export function CreateProduct({ session, apiBaseUrl }: { session: Session; apiBaseUrl: string }) {
   const navigate = useNavigate()
   const client = useQueryClient()
   const [error, setError] = useState('')
+  const [files, setFiles] = useState<File[]>([])
   const categories = useQuery({ queryKey: CATEGORY_KEY, queryFn: () => api<Category[]>(apiBaseUrl, '/categories', session.token) })
   const create = useMutation({
-    mutationFn: (payload: unknown) => api<Product>(apiBaseUrl, '/products', session.token, { method: 'POST', body: JSON.stringify(payload) }),
+    mutationFn: async (payload: unknown) => {
+      const product = await api<Product>(apiBaseUrl, '/products', session.token, { method: 'POST', body: JSON.stringify(payload) })
+      if (files.length > 0)
+        return await uploadProductImages(apiBaseUrl, product.id, session.token, files)
+      return product
+    },
     onSuccess: async (product) => { await client.invalidateQueries({ queryKey: PRODUCT_KEY }); navigate(`/products/${product.id}`) },
     onError: (cause) => setError(cause instanceof Error ? cause.message : 'Không thể đăng sản phẩm.'),
   })
@@ -20,9 +27,10 @@ export function CreateProduct({ session, apiBaseUrl }: { session: Session; apiBa
     <form className="listing-form" onSubmit={(event) => {
       event.preventDefault(); setError('')
       const data = new FormData(event.currentTarget)
-      create.mutate({ name: String(data.get('name') || '').trim(), description: String(data.get('description') || '').trim(), categoryId: String(data.get('categoryId') || ''), variants: [{ sku: String(data.get('sku') || '').trim(), price: Number(data.get('price')), stock: Number(data.get('stock')), attributes: { imageUrl: String(data.get('imageUrl') || '').trim(), condition: String(data.get('condition') || ''), location: String(data.get('location') || '').trim() } }] })
+      create.mutate({ name: String(data.get('name') || '').trim(), description: String(data.get('description') || '').trim(), categoryId: String(data.get('categoryId') || ''), variants: [{ sku: String(data.get('sku') || '').trim(), price: Number(data.get('price')), stock: Number(data.get('stock')), attributes: { condition: String(data.get('condition') || ''), location: String(data.get('location') || '').trim() } }] })
     }}>
-      <div className="listing-fields"><label className="listing-wide">Ảnh sản phẩm (URL công khai)<input name="imageUrl" type="url" placeholder="https://..."/></label>
+      <div className="listing-fields">
+        <ProductImagePicker files={files} onFilesChange={setFiles} onError={setError} />
         <label>Tên sản phẩm<input name="name" required maxLength={120} placeholder="Ví dụ: Bàn làm việc gỗ sồi"/></label>
         <label>Danh mục<select name="categoryId" required defaultValue="" disabled={categories.isPending}><option value="" disabled>Chọn danh mục</option>{(categories.data || []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label className="listing-wide">Mô tả<textarea name="description" rows={4} maxLength={5000} placeholder="Tình trạng, kích thước và thông tin người mua cần biết"/></label>

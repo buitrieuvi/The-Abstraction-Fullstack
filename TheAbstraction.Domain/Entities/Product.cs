@@ -9,6 +9,17 @@ public class Product : BaseEntity
     public Category Category { get; set; } = null!;
     public string? OwnerId { get; set; }
     public List<ProductVariant> Variants { get; set; } = [];
+    public List<ProductImage> Images { get; set; } = [];
+}
+
+public class ProductImage : BaseEntity
+{
+    public string ProductId { get; set; } = string.Empty;
+    public Product Product { get; set; } = null!;
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
+    public int SortOrder { get; set; }
+    public string StoragePath { get; set; } = string.Empty;
 }
 
 public class Category : BaseEntity

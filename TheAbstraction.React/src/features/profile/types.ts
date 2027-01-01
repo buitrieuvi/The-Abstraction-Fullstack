@@ -3,7 +3,9 @@ export type UserProfile = {
   headline?: string | null;
   location?: string | null;
   avatarUrl?: string | null;
+  avatarImageId?: string | null;
   coverImageUrl?: string | null;
+  coverImageId?: string | null;
   websiteUrl?: string | null;
   pronouns?: string | null;
   dateOfBirth?: string | null;

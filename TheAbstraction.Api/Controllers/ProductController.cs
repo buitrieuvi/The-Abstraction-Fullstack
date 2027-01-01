@@ -1,8 +1,9 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using TheAbstraction.Application.Commands.Product;
+using TheAbstraction.Application.DTOs.Media;
 using TheAbstraction.Application.DTOs.Product;
 using TheAbstraction.Application.Queries.Product;
 
@@ -71,6 +72,42 @@ public class ProductController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(ProductResponseDTO), StatusCodes.Status200OK)]
     public async Task<IActionResult> SortVariants(string id, [FromBody] SortProductVariantsRequest request, CancellationToken cancellationToken) =>
         Ok(await mediator.Send(new SortProductVariantsCommand(id, CurrentUserId, request.VariantIds), cancellationToken));
+
+    [HttpPost("{id}/images")]
+    [Authorize]
+    [RequestSizeLimit(55 * 1024 * 1024)]
+    [ProducesResponseType(typeof(ProductResponseDTO), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UploadImages(string id, [FromForm] List<IFormFile>? images, CancellationToken cancellationToken)
+    {
+        var uploads = new List<ImageUpload>();
+        if (images is not null)
+        {
+            foreach (var image in images)
+            {
+                await using var stream = new MemoryStream();
+                await image.CopyToAsync(stream, cancellationToken);
+                uploads.Add(new ImageUpload(image.FileName, image.ContentType, stream.ToArray()));
+            }
+        }
+        return Ok(await mediator.Send(new AddProductImagesCommand(id, CurrentUserId, uploads), cancellationToken));
+    }
+
+    [HttpGet("{productId}/images/{imageId}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetImage(string productId, string imageId, CancellationToken cancellationToken)
+    {
+        var image = await mediator.Send(new GetProductImageQuery(productId, imageId), cancellationToken);
+        return image is null ? NotFound() : File(image.Data, image.ContentType, image.FileName);
+    }
+
+    [HttpDelete("{productId}/images/{imageId}")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> DeleteImage(string productId, string imageId, CancellationToken cancellationToken)
+    {
+        var deleted = await mediator.Send(new DeleteProductImageCommand(productId, imageId, CurrentUserId), cancellationToken);
+        return deleted ? NoContent() : NotFound();
+    }
 }
 
 public class SortProductVariantsRequest

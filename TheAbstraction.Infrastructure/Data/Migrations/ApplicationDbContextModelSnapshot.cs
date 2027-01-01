@@ -203,6 +203,43 @@ namespace TheAbstraction.Infrastructure.Data.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("TheAbstraction.Domain.Entities.ProductImage", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId", "SortOrder");
+
+                    b.ToTable("ProductImages");
+                });
+
             modelBuilder.Entity("TheAbstraction.Domain.Entities.ProductVariant", b =>
                 {
                     b.Property<string>("Id")
@@ -436,13 +473,37 @@ namespace TheAbstraction.Infrastructure.Data.Migrations
                     b.Property<string>("AccentColor")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("AvatarContentType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AvatarFileName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AvatarImageId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AvatarStoragePath")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("AvatarUrl")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Bio")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CoverContentType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CoverFileName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CoverImageId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("CoverImageUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CoverStoragePath")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedDate")
@@ -625,6 +686,17 @@ namespace TheAbstraction.Infrastructure.Data.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("TheAbstraction.Domain.Entities.ProductImage", b =>
+                {
+                    b.HasOne("TheAbstraction.Domain.Entities.Product", "Product")
+                        .WithMany("Images")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("TheAbstraction.Domain.Entities.ProductVariant", b =>
                 {
                     b.HasOne("TheAbstraction.Domain.Entities.Product", "Product")
@@ -717,6 +789,8 @@ namespace TheAbstraction.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("TheAbstraction.Domain.Entities.Product", b =>
                 {
+                    b.Navigation("Images");
+
                     b.Navigation("Variants");
                 });
 

@@ -11,6 +11,7 @@ namespace TheAbstraction.Infrastructure.Data
         public DbSet<Product> Products => Set<Product>();
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+        public DbSet<ProductImage> ProductImages => Set<ProductImage>();
         public DbSet<SocialPost> SocialPosts => Set<SocialPost>();
         public DbSet<SocialPostImage> SocialPostImages => Set<SocialPostImage>();
         public DbSet<SocialComment> SocialComments => Set<SocialComment>();
@@ -28,6 +29,12 @@ namespace TheAbstraction.Infrastructure.Data
             modelBuilder.Entity<Product>().HasOne<ApplicationUser>().WithMany().HasForeignKey(product => product.OwnerId).OnDelete(DeleteBehavior.SetNull);
             modelBuilder.Entity<Product>().HasIndex(product => product.OwnerId);
             modelBuilder.Entity<Product>().HasMany(product => product.Variants).WithOne(variant => variant.Product).HasForeignKey(variant => variant.ProductId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Product>().HasMany(product => product.Images).WithOne(image => image.Product).HasForeignKey(image => image.ProductId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<ProductImage>().HasIndex(image => new { image.ProductId, image.SortOrder });
+            modelBuilder.Entity<ProductImage>().Property(image => image.ProductId).IsRequired();
+            modelBuilder.Entity<ProductImage>().Property(image => image.FileName).IsRequired();
+            modelBuilder.Entity<ProductImage>().Property(image => image.ContentType).IsRequired();
+            modelBuilder.Entity<ProductImage>().Property(image => image.StoragePath).IsRequired();
             modelBuilder.Entity<ProductVariant>().HasIndex(variant => variant.Sku).IsUnique();
             modelBuilder.Entity<ProductVariant>().Property(variant => variant.DynamicAttributes).IsRequired();
             modelBuilder.Entity<SocialPost>().HasMany(post => post.Comments).WithOne(comment => comment.Post).HasForeignKey(comment => comment.PostId).OnDelete(DeleteBehavior.Cascade);

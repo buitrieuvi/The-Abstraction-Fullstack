@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TheAbstraction.Application.Commands.User;
+using TheAbstraction.Application.DTOs.Media;
 using TheAbstraction.Application.DTOs.User;
 using TheAbstraction.Application.Queries.User;
 
@@ -85,6 +86,60 @@ public class UserController(IMediator mediator) : ControllerBase
         if (!IsAdmin && !string.Equals(CurrentUserId, id, StringComparison.Ordinal)) return Forbid();
         command.UserId = id;
         return Ok(await mediator.Send(command));
+    }
+
+    [HttpPost("{id}/profile/avatar")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    [ProducesResponseType(typeof(UserProfileResponseDTO), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UploadAvatar(string id, [FromForm] IFormFile? file, CancellationToken ct) =>
+        await UploadProfileImage(id, "avatar", file, ct);
+
+    [HttpDelete("{id}/profile/avatar")]
+    [ProducesResponseType(typeof(UserProfileResponseDTO), StatusCodes.Status200OK)]
+    public async Task<IActionResult> DeleteAvatar(string id, CancellationToken ct)
+    {
+        if (!IsAdmin && !string.Equals(CurrentUserId, id, StringComparison.Ordinal)) return Forbid();
+        return Ok(await mediator.Send(new DeleteUserProfileImageCommand(id, "avatar"), ct));
+    }
+
+    [HttpGet("{id}/profile/avatar")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAvatar(string id, CancellationToken ct)
+    {
+        var image = await mediator.Send(new GetUserProfileImageQuery(id, "avatar"), ct);
+        return image is null ? NotFound() : File(image.Data, image.ContentType, image.FileName);
+    }
+
+    [HttpPost("{id}/profile/cover")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    [ProducesResponseType(typeof(UserProfileResponseDTO), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UploadCover(string id, [FromForm] IFormFile? file, CancellationToken ct) =>
+        await UploadProfileImage(id, "cover", file, ct);
+
+    [HttpDelete("{id}/profile/cover")]
+    [ProducesResponseType(typeof(UserProfileResponseDTO), StatusCodes.Status200OK)]
+    public async Task<IActionResult> DeleteCover(string id, CancellationToken ct)
+    {
+        if (!IsAdmin && !string.Equals(CurrentUserId, id, StringComparison.Ordinal)) return Forbid();
+        return Ok(await mediator.Send(new DeleteUserProfileImageCommand(id, "cover"), ct));
+    }
+
+    [HttpGet("{id}/profile/cover")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetCover(string id, CancellationToken ct)
+    {
+        var image = await mediator.Send(new GetUserProfileImageQuery(id, "cover"), ct);
+        return image is null ? NotFound() : File(image.Data, image.ContentType, image.FileName);
+    }
+
+    private async Task<IActionResult> UploadProfileImage(string id, string kind, IFormFile? file, CancellationToken ct)
+    {
+        if (!IsAdmin && !string.Equals(CurrentUserId, id, StringComparison.Ordinal)) return Forbid();
+        if (file is null || file.Length == 0) return BadRequest(new { error = "Image file is required" });
+        await using var stream = new MemoryStream();
+        await file.CopyToAsync(stream, ct);
+        var upload = new ImageUpload(file.FileName, file.ContentType, stream.ToArray());
+        return Ok(await mediator.Send(new UploadUserProfileImageCommand(id, kind, upload), ct));
     }
 
     [HttpPut("{id}/roles")]

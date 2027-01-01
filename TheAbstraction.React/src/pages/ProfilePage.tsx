@@ -61,11 +61,12 @@ export function ProfilePage() {
         {activeTab === 'about' && !editing && <ProfileAbout profile={profile} isSelf={isSelf} />}
         {activeTab === 'about' && editing && isSelf && (
           <ProfileEditForm
+            userId={user.id}
             profile={profile}
             pending={save.isPending}
             error={save.error?.message}
             onClose={() => setEditing(false)}
-            onSave={(form) => save.mutate(form, { onSuccess: () => setEditing(false) })}
+            onSave={(payload) => save.mutate(payload, { onSuccess: () => setEditing(false) })}
           />
         )}
       </div>
